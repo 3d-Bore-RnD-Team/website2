@@ -1,0 +1,109 @@
+# The nine CI jobs. Copy to .github/workflows/ci.yml and adjust names/paths.
+# Jobs 1-8 are mechanical gates (required status checks). Job 9 (review) is advisory:
+# keep it out of the branch ruleset's required checks.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # 1. Policy — PR events only; full history at the PR head SHA; touched invariants + repo policy rules.
+  policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup
+      - run: node tools/checks/run.ts invariants-touched
+      - run: pnpm gate:policy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 2. Type Checking — static TypeScript type safety across the codebase.
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm gate:types
+
+  # 3. Linting — formatting and lint rules.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm gate:lint
+
+  # 4. Architecture & Structure — directory layout, module boundaries, structural constraints.
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm gate:structure
+
+  # 5. Gate Self-Test — verify the gate suite itself; always generate the summary report.
+  gates-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm gate:selftest
+      - if: always()
+        run: node tools/checks/run.ts gate-report
+
+  # 6. Unit & Integration Tests — the automated test suite.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm gate:test
+
+  # 7. Production Build — the application compiles cleanly.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm gate:build
+
+  # 8. End-to-End Verification — browser-level checks against the production build.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm gate:build
+      - run: pnpm gate:e2e
+
+  # 9. Automated PR Review — advisory AI verdict after all eight gates pass.
+  review:
+    if: github.event_name == 'pull_request'
+    needs: [policy, types, lint, structure, gates-selftest, test, build, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup
+      - run: node tools/checks/run.ts invariants-touched
+      - run: node tools/review/run.ts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
