@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hasil Manufaktur Kami — 3D BORE</title>
+
+  <!-- Geom Typeface (Google Fonts + fallback stack).
+       If self-hosting Geom, replace with @font-face pointing to your .woff2 files. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geom:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Typed CSS Custom Properties for true circular-arc interpolation */
+    @property --orbit-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: -90deg;
+    }
+
+    @property --orbit-r {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    :root {
+      /* Brand Palette */
+      --blue-main: #3065ef;
+      --blue-icon-bg: #3065ef;
+      --blue-dark: #001848;
+      --lime: #dbeb42;
+      --lime-hover: #e4f25e;
+      --lime-active: #cedd36;
+      --white: #ffffff;
+      --ink-dark: #0b1221;
+
+      /* Phone Frame Spec: 942px x 1884px (Exact 1:2 Aspect Ratio) */
+      --phone-width: clamp(230px, 22vw, 310px);
+      --phone-ratio: 0.5; /* 942 / 1884 */
+      --phone-height: calc(var(--phone-width) / var(--phone-ratio));
+
+      /* Adjust these 3 values to match the exact transparent screen cutout of your Figma PNG */
+      --screen-inset-y: 2.3%;
+      --screen-inset-x: 4.9%;
+      --screen-radius: 36px;
+
+      /* 4px-grid concentric geometry locked to the Explore pill's right semicircle */
+      --btn-height: 56px;
+      --icon-size: 44px;
+      --orbit-gap: 12px;
+      --orbit-radius: calc((var(--btn-height) / 2) + var(--orbit-gap) + (var(--icon-size) / 2));
+
+      /* Single ease-out curve across all Explore interactions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 150ms;
+
+      --font-main: 'Geom', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--white);
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       SECTION CONTAINER & DIAGONAL GEOMETRIC BACKDROP
+       ========================================================================== */
+    .manufacturing-showcase {
+      position: relative;
+      width: 100%;
+      min-height: clamp(600px, 86vh, 840px);
+      background-color: var(--blue-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Subtle ambient lighting on the blue canvas */
+    .manufacturing-showcase::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.08), transparent 48%),
+        radial-gradient(circle at 55% 85%, rgba(0, 24, 72, 0.16), transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Diagonal dark blue (#001848) and green lime (#DBEB42) bands on the right */
+    .backdrop-diagonals {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .diagonal-dark-blue {
+      position: absolute;
+      inset: 0;
+      background: var(--blue-dark);
+      clip-path: polygon(100% 6%, 100% 100%, 49% 100%);
+    }
+
+    .diagonal-lime {
+      position: absolute;
+      inset: 0;
+      background: var(--lime);
+      clip-path: polygon(100% 39%, 100% 100%, 58% 100%);
+    }
+
+    /* Soft bottom white gradient fade (sits above background & back cards, below front card/phone) */
+    .bottom-white-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 115px;
+      background: linear-gradient(
+        to top,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.92) 22%,
+        rgba(255, 255, 255, 0.45) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* ==========================================================================
+       MAIN TWO-COLUMN GRID
+       ========================================================================== */
+    .showcase-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(48px, 6vw, 84px) clamp(24px, 5vw, 76px) clamp(56px, 6vw, 84px);
+      display: grid;
+      grid-template-columns: minmax(300px, 0.95fr) minmax(360px, 1.25fr);
+      align-items: center;
+      gap: clamp(32px, 4vw, 64px);
+    }
+
+    /* ==========================================================================
+       LEFT COLUMN: HEADING, EXPLORE ORBIT BUTTON, DISCLAIMER
+       ========================================================================== */
+    .left-column {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(var(--phone-height) * 0.84);
+      gap: 48px;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    /* Explore Button + Orbiting Social Stack */
+    .explore-zone {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin: 28px 0;
+    }
+
+    .explore-orbit-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Invisible hover bridge: snaps immediately (no layout property transition) */
+    .explore-orbit-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .explore-orbit-wrap:hover::before,
+    .explore-orbit-wrap:focus-within::before,
+    .explore-orbit-wrap.is-open::before {
+      inset: -80px -80px -80px -12px;
+      pointer-events: auto;
+    }
+
+    .explore-btn {
+      position: relative;
+      z-index: 5;
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--btn-height);
+      min-width: 176px;
+      padding: 0 40px;
+      border-radius: calc(var(--btn-height) / 2);
+      background-color: var(--lime);
+      color: var(--blue-dark);
+      border: 1px solid rgba(0, 24, 72, 0.14);
+      font-family: var(--font-main);
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0;
+      box-shadow:
+        0 1px 2px rgba(0, 24, 72, 0.18),
+        0 6px 14px rgba(0, 24, 72, 0.16);
+      transition:
+        background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    /* Calm tonal surface step on hover/open — no scale, no colored glow */
+    .explore-orbit-wrap:hover .explore-btn,
+    .explore-orbit-wrap:focus-within .explore-btn,
+    .explore-orbit-wrap.is-open .explore-btn {
+      background-color: var(--lime-hover);
+      border-color: rgba(0, 24, 72, 0.24);
+    }
+
+    .explore-btn:active {
+      background-color: var(--lime-active);
+      transform: translateY(1px);
+    }
+
+    .explore-btn:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 4px;
+    }
+
+    /* Pivot anchored at the exact center of the pill's right semicircle */
+    .social-orbit {
+      position: absolute;
+      top: 50%;
+      right: calc(var(--btn-height) / 2);
+      width: 0;
+      height: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Concentric arc rail: emerges cleanly from behind the cap and sweeps clockwise */
+    .orbit-item {
+      position: absolute;
+      top: calc(var(--icon-size) * -0.5);
+      left: calc(var(--icon-size) * -0.5);
+      width: var(--icon-size);
+      height: var(--icon-size);
+      opacity: 0;
+      pointer-events: none;
+
+      --orbit-angle: -90deg;
+      --orbit-r: 0px;
+
+      transform:
+        rotate(var(--orbit-angle))
+        translateX(var(--orbit-r))
+        rotate(calc(var(--orbit-angle) * -1));
+
+      /* Close: sweep back to -90deg along the rail, then retract behind the pill */
+      transition:
+        --orbit-angle var(--close-dur) var(--ease-out) var(--close-delay),
+        --orbit-r 160ms var(--ease-out) 140ms,
+        opacity 140ms var(--ease-out) 140ms;
+    }
+
+    .orbit-item:nth-child(1) {
+      --target-angle: -90deg;  /* Instagram */
+      --open-delay: 0ms;
+      --open-dur: 160ms;
+      --close-delay: 0ms;
+      --close-dur: 140ms;
+      z-index: 4;
+    }
+
+    .orbit-item:nth-child(2) {
+      --target-angle: -30deg;  /* WhatsApp */
+      --open-delay: 35ms;
+      --open-dur: 220ms;
+      --close-delay: 30ms;
+      --close-dur: 170ms;
+      z-index: 3;
+    }
+
+    .orbit-item:nth-child(3) {
+      --target-angle: 30deg;   /* TikTok */
+      --open-delay: 70ms;
+      --open-dur: 280ms;
+      --close-delay: 15ms;
+      --close-dur: 200ms;
+      z-index: 2;
+    }
+
+    .orbit-item:nth-child(4) {
+      --target-angle: 90deg;   /* Threads */
+      --open-delay: 105ms;
+      --open-dur: 340ms;
+      --close-delay: 0ms;
+      --close-dur: 230ms;
+      z-index: 1;
+    }
+
+    .explore-orbit-wrap:hover .orbit-item,
+    .explore-orbit-wrap:focus-within .orbit-item,
+    .explore-orbit-wrap.is-open .orbit-item {
+      opacity: 1;
+      pointer-events: auto;
+
+      --orbit-angle: var(--target-angle);
+      --orbit-r: var(--orbit-radius);
+
+      /* Open: move onto the concentric rail first, then sweep clockwise */
+      transition:
+        --orbit-r 160ms var(--ease-out) 0ms,
+        opacity 140ms var(--ease-out) 0ms,
+        --orbit-angle var(--open-dur) var(--ease-out) var(--open-delay);
+    }
+
+    /* Flat raised tile with 1px hairline — no inner glass highlight, no hover scale */
+    .social-link {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background-color: var(--blue-icon-bg);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 1px 2px rgba(0, 24, 72, 0.22),
+        0 4px 10px rgba(0, 24, 72, 0.18);
+      text-decoration: none;
+      transition:
+        background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    .social-link:hover {
+      background-color: var(--blue-dark);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .social-link:active {
+      transform: scale(0.96);
+    }
+
+    .social-link:focus-visible {
+      background-color: var(--blue-dark);
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+
+    .social-link img,
+    .social-link svg {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Disclaimer Copy */
+    .disclaimer-text {
+      max-width: 310px;
+      font-size: clamp(0.8rem, 0.95vw, 0.92rem);
+      font-weight: 400;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: CASCADING PAUSED REELS + 942x1884 PHONE FRAME
+       ========================================================================== */
+    .reels-stage {
+      position: relative;
+      height: var(--phone-height);
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    /* Background Paused Video Frames (Black & White Squircles stepping down to the left) */
+    .reel-card {
+      position: absolute;
+      bottom: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      text-align: left;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        filter 0.3s ease;
+    }
+
+    .reel-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .reel-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Subtle paused badge on hover */
+    .reel-card::after {
+      content: "▶";
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      padding-left: 2px;
+      background: rgba(0, 24, 72, 0.55);
+      color: var(--lime);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .reel-card:hover::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Slot 1: Nearest behind phone (White squircle in design) */
+    .reel-card[data-slot="1"] {
+      width: calc(var(--phone-width) * 0.94);
+      height: calc(var(--phone-height) * 0.855);
+      right: calc(var(--phone-width) * 0.78);
+      bottom: calc(var(--phone-height) * -0.02);
+      border-radius: 36px;
+      background: #ffffff;
+      box-shadow: 0 24px 48px rgba(0, 24, 72, 0.22);
+      z-index: 4;
+    }
+
+    /* Slot 2: Middle card (Pure black squircle in design) */
+    .reel-card[data-slot="2"] {
+      width: calc(var(--phone-width) * 0.78);
+      height: calc(var(--phone-height) * 0.65);
+      right: calc(var(--phone-width) * 1.48);
+      bottom: calc(var(--phone-height) * -0.04);
+      border-radius: 30px;
+      background: #080a10;
+      box-shadow: 0 20px 42px rgba(0, 24, 72, 0.34);
+      z-index: 2;
+    }
+
+    /* Slot 3: Furthest left card (Deep charcoal squircle in design) */
+    .reel-card[data-slot="3"] {
+      width: calc(var(--phone-width) * 0.64);
+      height: calc(var(--phone-height) * 0.45);
+      right: calc(var(--phone-width) * 1.98);
+      bottom: calc(var(--phone-height) * -0.05);
+      border-radius: 26px;
+      background: #171920;
+      box-shadow: 0 16px 34px rgba(0, 24, 72, 0.3);
+      z-index: 1;
+    }
+
+    /* Optional subtle dim on paused video thumbnails when video source is loaded */
+    .reel-card.has-video video {
+      filter: brightness(0.84) saturate(0.92);
+    }
+
+    /* ==========================================================================
+       ACTIVE PHONE FRAME (942px x 1884px PNG OVERLAY ON TOP OF VIDEO)
+       ========================================================================== */
+    .phone-wrapper {
+      position: relative;
+      width: var(--phone-width);
+      height: var(--phone-height);
+      aspect-ratio: 942 / 1884;
+      z-index: 5;
+      flex-shrink: 0;
+      filter: drop-shadow(0 28px 46px rgba(0, 24, 72, 0.36));
+    }
+
+    /* Video Screen Layer (placed directly beneath the transparent-screen PNG) */
+    .phone-screen {
+      position: absolute;
+      top: var(--screen-inset-y);
+      bottom: var(--screen-inset-y);
+      left: var(--screen-inset-x);
+      right: var(--screen-inset-x);
+      border-radius: var(--screen-radius);
+      overflow: hidden;
+      background: #dcdcdc; /* Neutral placeholder matching mockup until video plays */
+      z-index: 1;
+    }
+
+    .phone-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Minimal Reels HUD inside the phone screen */
+    .reel-hud {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 40px 16px 18px;
+      background: linear-gradient(to top, rgba(0, 24, 72, 0.72), transparent);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .reel-meta {
+      min-width: 0;
+    }
+
+    .reel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      background: var(--lime);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .reel-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reel-controls {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 24, 72, 0.55);
+      color: var(--white);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      background: var(--lime);
+      color: var(--ink-dark);
+      border-color: var(--lime);
+    }
+
+    /* Exported Figma Phone Frame PNG (942x1884) layered cleanly ON TOP of video */
+    .phone-frame-png {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 3;
+      pointer-events: none; /* Allows clicking video & HUD buttons underneath */
+      user-select: none;
+    }
+
+    /* CSS Fallback Frame (only shown if phone-frame.png is missing during local preview) */
+    .phone-frame-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 44px;
+      border: 11px solid #141414;
+      box-shadow:
+        inset 0 0 0 2px #3a3a3a,
+        0 0 0 2px #525252;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .phone-frame-fallback::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: 24px;
+      background: #141414;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+
+    .phone-wrapper.use-fallback .phone-frame-png {
+      display: none;
+    }
+
+    .phone-wrapper.use-fallback .phone-frame-fallback {
+      display: block;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      :root {
+        --phone-width: clamp(220px, 28vw, 275px);
+      }
+
+      .showcase-inner {
+        grid-template-columns: 1fr;
+        gap: 64px;
+        padding-top: 56px;
+      }
+
+      .left-column {
+        min-height: auto;
+        align-items: flex-start;
+        gap: 32px;
+      }
+
+      .section-title {
+        white-space: normal;
+      }
+
+      .reels-stage {
+        justify-content: center;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 640px;
+      }
+
+      .reel-card[data-slot="1"] {
+        right: calc(50% + var(--phone-width) * 0.25);
+      }
+      .reel-card[data-slot="2"] {
+        right: calc(50% + var(--phone-width) * 0.72);
+      }
+      .reel-card[data-slot="3"] {
+        right: calc(50% + var(--phone-width) * 1.05);
+      }
+
+      .phone-wrapper {
+        margin-left: 16%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --phone-width: 224px;
+        --btn-height: 48px;
+        --icon-size: 40px;
+        --orbit-gap: 12px;
+      }
+
+      .explore-btn {
+        min-width: 152px;
+        padding: 0 32px;
+        font-size: 18px;
+      }
+
+      .reel-card[data-slot="3"] {
+        display: none;
+      }
+
+      .phone-wrapper {
+        margin-left: 22%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-item,
+      .explore-btn,
+      .social-link,
+      .reel-card {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="manufacturing-showcase" aria-labelledby="showcase-heading">
+    <!-- Background Diagonal Accents -->
+    <div class="backdrop-diagonals" aria-hidden="true">
+      <div class="diagonal-dark-blue"></div>
+      <div class="diagonal-lime"></div>
+    </div>
+
+    <div class="showcase-inner">
+      <!-- LEFT COLUMN -->
+      <div class="left-column">
+        <h1 id="showcase-heading" class="section-title">Hasil Manufaktur Kami</h1>
+
+        <!-- Explore Pill + Orbiting Social Media Stack -->
+        <div class="explore-zone">
+          <div class="explore-orbit-wrap" id="exploreOrbit">
+            <button
+              type="button"
+              class="explore-btn"
+              id="exploreTrigger"
+              aria-expanded="false"
+              aria-controls="socialOrbitMenu"
+            >
+              Explore
+            </button>
+
+            <nav
+              id="socialOrbitMenu"
+              class="social-orbit"
+              aria-label="Media sosial 3D BORE"
+            >
+              <!-- 1. Top: Instagram -->
+              <div class="orbit-item">
+                <a
+                  class="social-link"
+                  href="https://instagram.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
+                  <img src="../src/assets/instagram-icon.svg" alt="Instagram" data-fallback="instagram" />
+                </a>
+              </div>
+
+              <!-- 2. Upper-Right: WhatsApp -->
+              <div class="orbit-item">
+                <a
+                  class="social-link"
+                  href="https://wa.me/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                >
+                  <img src="../src/assets/whatsapp-icon.svg" alt="WhatsApp" data-fallback="whatsapp" />
+                </a>
+              </div>
+
+              <!-- 3. Lower-Right: TikTok -->
+              <div class="orbit-item">
+                <a
+                  class="social-link"
+                  href="https://tiktok.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                >
+                  <img
+                    src="../src/assets/tiktok-icon.svg"
+                    alt="TikTok"
+                    data-fallback="tiktok"
+                  />
+                </a>
+              </div>
+
+              <!-- 4. Bottom: Threads -->
+              <div class="orbit-item">
+                <a
+                  class="social-link"
+                  href="https://threads.net/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Threads"
+                >
+                  <img
+                    src="../src/assets/threads-icon.svg"
+                    alt="Threads"
+                    data-fallback="threads"
+                  />
+                </a>
+              </div>
+            </nav>
+          </div>
+        </div>
+
+        <p class="disclaimer-text">
+          Seluruh hak kekayaan intelektual dan hak desain adalah milik pembuat atau klien masing-masing.
+          3D BORE hanya menyediakan jasa manufaktur dan menampilkan karya ini dengan izin, semata-mata
+          untuk menunjukkan kemampuan prototyping dan produksi kami.
+        </p>
+      </div>
+
+      <!-- RIGHT COLUMN: PAUSED REEL STACK + PHONE PREVIEW -->
+      <div class="reels-stage" aria-label="Pratinjau Reels Manufaktur">
+        <!-- Paused Background Video Frames (Click any card to preview it in the phone) -->
+        <button
+          type="button"
+          class="reel-card"
+          data-slot="3"
+          aria-label="Putar reel manufaktur 4"
+        >
+          <video muted playsinline preload="metadata"></video>
+        </button>
+
+        <button
+          type="button"
+          class="reel-card"
+          data-slot="2"
+          aria-label="Putar reel manufaktur 3"
+        >
+          <video muted playsinline preload="metadata"></video>
+        </button>
+
+        <button
+          type="button"
+          class="reel-card"
+          data-slot="1"
+          aria-label="Putar reel manufaktur 2"
+        >
+          <video muted playsinline preload="metadata"></video>
+        </button>
+
+        <!-- Foreground Phone Frame (942px x 1884px PNG placed directly over the video) -->
+        <div class="phone-wrapper" id="phoneWrapper">
+          <div class="phone-screen">
+            <video
+              id="activeReelVideo"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+
+            <div class="reel-hud">
+              <div class="reel-meta">
+                <span class="reel-badge" id="reelBadge">FDM 3D Print</span>
+                <p class="reel-caption" id="reelCaption">Custom Enclosure Prototype</p>
+              </div>
+              <div class="reel-controls">
+                <button
+                  type="button"
+                  class="hud-btn"
+                  id="togglePlayBtn"
+                  aria-label="Putar atau jeda video"
+                  title="Play / Pause"
+                >
+                  ❚❚
+                </button>
+                <button
+                  type="button"
+                  class="hud-btn"
+                  id="toggleMuteBtn"
+                  aria-label="Aktifkan atau bisukan suara"
+                  title="Mute / Unmute"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Figma PNG (942x1884, transparent screen) layered on top -->
+          <img
+            class="phone-frame-png"
+            id="phoneFrameImg"
+            src="../src/assets/iphone-x.png"
+            alt=""
+            aria-hidden="true"
+          />
+          <!-- Automatic fallback frame if PNG path is not yet connected -->
+          <div class="phone-frame-fallback" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom White Fade -->
+    <div class="bottom-white-fade" aria-hidden="true"></div>
+  </section>
+
+  <script>
+    /* ==========================================================================
+       1. REELS CONFIGURATION
+       Replace `videoSrc` & `poster` with your actual reels MP4/WebM files.
+       When empty, the monochrome squircle design from Figma is displayed cleanly.
+       ========================================================================== */
+    const REELS_PLAYLIST = [
+      {
+        id: 'reel-1',
+        badge: 'FDM 3D Print',
+        title: 'Custom Mechanical Gear Assembly',
+        videoSrc: '', // e.g. '../src/assets/reels/reel-1.mp4'
+        poster: ''
+      },
+      {
+        id: 'reel-2',
+        badge: 'Rapid Prototyping',
+        title: 'PETG Functional Electronics Enclosure',
+        videoSrc: '', // e.g. '../src/assets/reels/reel-2.mp4'
+        poster: ''
+      },
+      {
+        id: 'reel-3',
+        badge: 'CNC & CAD',
+        title: 'Precision Bracket Small-Batch Run',
+        videoSrc: '', // e.g. '../src/assets/reels/reel-3.mp4'
+        poster: ''
+      },
+      {
+        id: 'reel-4',
+        badge: 'PLA+ Production',
+        title: 'Custom Architectural Scale Model',
+        videoSrc: '', // e.g. '../src/assets/reels/reel-4.mp4'
+        poster: ''
+      }
+    ];
+
+    /* ==========================================================================
+       2. INLINE SVG FALLBACKS (used ONLY if ../src/assets/*.svg cannot be loaded)
+       ========================================================================== */
+    const FALLBACK_ICONS = {
+      instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="#ffffff" stroke="none"/></svg>`,
+      whatsapp: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8z"/><path d="M9.5 9.2c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.2 1.6 2.1 2.1l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.6c0 .3 0 .6-.4.8-.5.3-1.4.4-2.6 0-1.6-.6-3.4-2.1-4.2-3.9-.6-1.2-.5-2.3-.2-3.1z"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+      threads: `<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-2.6 5.5"/><path d="M15.8 11.5c0 2.5-1.5 4-3.7 4-1.8 0-3.1-1.1-3.1-2.6 0-1.6 1.3-2.6 3.3-2.6 1.3 0 2.4.3 3.4.9.1-2-.9-3.2-3-3.2-1.4 0-2.5.5-3.2 1.4"/><path d="M15.8 11.5c.1 2.4.9 3.6 2.1 3.6 1.2 0 2.1-1.1 2.1-3.1"/></svg>`
+    };
+
+    document.querySelectorAll('.social-link img[data-fallback]').forEach((img) => {
+      img.addEventListener('error', () => {
+        const key = img.dataset.fallback;
+        if (FALLBACK_ICONS[key]) {
+          img.outerHTML = FALLBACK_ICONS[key];
+        }
+      });
+    });
+
+    /* Phone Frame PNG Fallback */
+    const phoneWrapper = document.getElementById('phoneWrapper');
+    const phoneFrameImg = document.getElementById('phoneFrameImg');
+    phoneFrameImg.addEventListener('error', () => {
+      phoneWrapper.classList.add('use-fallback');
+    });
+
+    /* ==========================================================================
+       3. EXPLORE ORBIT TOUCH / CLICK & KEYBOARD SUPPORT
+       ========================================================================== */
+    const exploreOrbit = document.getElementById('exploreOrbit');
+    const exploreTrigger = document.getElementById('exploreTrigger');
+
+    exploreTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = exploreOrbit.classList.toggle('is-open');
+      exploreTrigger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!exploreOrbit.contains(e.target)) {
+        exploreOrbit.classList.remove('is-open');
+        exploreTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && exploreOrbit.classList.contains('is-open')) {
+        exploreOrbit.classList.remove('is-open');
+        exploreTrigger.setAttribute('aria-expanded', 'false');
+        exploreTrigger.focus();
+      }
+    });
+
+    /* ==========================================================================
+       4. REELS CAROUSEL & VIDEO PLAYER LOGIC
+       ========================================================================== */
+    let activeIndex = 0;
+    const activeVideo = document.getElementById('activeReelVideo');
+    const reelBadge = document.getElementById('reelBadge');
+    const reelCaption = document.getElementById('reelCaption');
+    const togglePlayBtn = document.getElementById('togglePlayBtn');
+    const toggleMuteBtn = document.getElementById('toggleMuteBtn');
+    const bgCards = Array.from(document.querySelectorAll('.reel-card')).sort(
+      (a, b) => Number(a.dataset.slot) - Number(b.dataset.slot)
+    );
+
+    function syncReels() {
+      const current = REELS_PLAYLIST[activeIndex];
+      reelBadge.textContent = current.badge;
+      reelCaption.textContent = current.title;
+
+      if (current.videoSrc) {
+        activeVideo.src = current.videoSrc;
+        if (current.poster) activeVideo.poster = current.poster;
+        activeVideo.play().catch(() => {});
+        togglePlayBtn.textContent = '❚❚';
+      } else {
+        activeVideo.removeAttribute('src');
+        activeVideo.load();
+        togglePlayBtn.textContent = '▶';
+      }
+
+      // Populate the 3 paused background frames in order behind the phone
+      bgCards.forEach((card, offset) => {
+        const idx = (activeIndex + offset + 1) % REELS_PLAYLIST.length;
+        const item = REELS_PLAYLIST[idx];
+        const vid = card.querySelector('video');
+
+        card.dataset.reelIndex = idx;
+        card.setAttribute('aria-label', `Putar reel: ${item.title}`);
+
+        if (item.videoSrc) {
+          card.classList.add('has-video');
+          vid.src = item.videoSrc;
+          if (item.poster) vid.poster = item.poster;
+          vid.pause(); // Always paused in the background stack
+        } else {
+          card.classList.remove('has-video');
+          vid.removeAttribute('src');
+          vid.load();
+        }
+      });
+    }
+
+    // Clicking any paused background card promotes it into the phone screen
+    bgCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const nextIdx = Number(card.dataset.reelIndex);
+        if (!Number.isNaN(nextIdx)) {
+          activeIndex = nextIdx;
+          syncReels();
+        }
+      });
+    });
+
+    // Play / Pause active phone video
+    function togglePlayback() {
+      if (!activeVideo.src) return;
+      if (activeVideo.paused) {
+        activeVideo.play().catch(() => {});
+        togglePlayBtn.textContent = '❚❚';
+      } else {
+        activeVideo.pause();
+        togglePlayBtn.textContent = '▶';
+      }
+    }
+
+    togglePlayBtn.addEventListener('click', togglePlayback);
+    activeVideo.addEventListener('click', togglePlayback);
+
+    // Mute / Unmute active phone video
+    toggleMuteBtn.addEventListener('click', () => {
+      activeVideo.muted = !activeVideo.muted;
+      toggleMuteBtn.textContent = activeVideo.muted ? '✕' : '♪';
+    });
+
+    syncReels();
+  </script>
+</body>
+</html>

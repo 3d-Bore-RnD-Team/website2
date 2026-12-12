@@ -1,0 +1,61 @@
+{
+  "claude/home": {
+    "owner": "claude",
+    "paths": ["src/features/home/**"]
+  },
+  "claude/learn": {
+    "owner": "claude",
+    "paths": ["src/features/learn/**"]
+  },
+  "claude/materials": {
+    "owner": "claude",
+    "paths": ["src/features/materials/**"]
+  },
+  "claude/portfolio": {
+    "owner": "claude",
+    "paths": ["src/features/portfolio/**"]
+  },
+  "claude/services": {
+    "owner": "claude",
+    "paths": ["src/features/services/**"]
+  },
+  "claude/site": {
+    "owner": "claude",
+    "paths": ["src/features/site/**"]
+  },
+  "cursor/foundation": {
+    "owner": "cursor",
+    "paths": [
+      ".agent/**",
+      ".agents/**",
+      ".claude/**",
+      ".github/**",
+      ".gitignore",
+      ".node-version",
+      ".npmrc",
+      ".prettierignore",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      "astro.config.mjs",
+      "design/**",
+      "docs/**",
+      "e2e/**",
+      "eslint.config.mjs",
+      "gates/**",
+      "lefthook.yml",
+      "ownership.json",
+      "package.json",
+      "playwright.config.ts",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "src/pages/**",
+      "src/server/**",
+      "src/ui/**",
+      "stylelint.config.mjs",
+      "tools/**",
+      "tsconfig.json",
+      "vitest.config.ts"
+    ]
+  }
+}

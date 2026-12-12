@@ -1,0 +1,47 @@
+{
+  "name": "3dbore",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "prepare": "lefthook install",
+    "tokens": "node tools/tokens/write.ts",
+    "gate": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:selftest && pnpm gate:test && pnpm gate:build && pnpm gate:e2e",
+    "gate:fast": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:test",
+    "gate:types": "astro check && tsc -b tools",
+    "gate:lint": "eslint --max-warnings 0 . && stylelint --max-warnings 0 \"src/**/*.css\" && depcruise src --config tools/config/dependency-cruiser.cjs && knip --config tools/config/knip.json && prettier --check .",
+    "gate:structure": "node tools/checks/run.ts structure",
+    "gate:policy": "node tools/checks/run.ts policy",
+    "gate:selftest": "node --input-type=module -e \"import { mkdirSync } from 'node:fs'; mkdirSync('reports/gates', { recursive: true })\" && vitest run --project gates --reporter default --reporter json --outputFile.json reports/selftest.json && node tools/checks/run.ts invariants-covered --results reports/selftest.json",
+    "gate:test": "vitest run --project server --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
+    "gate:build": "astro build",
+    "gate:e2e": "playwright install chromium && playwright test && node tools/checks/run.ts invariants-covered --results reports/e2e.json"
+  },
+  "prettier": {
+    "printWidth": 110
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.63.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "9.39.5",
+    "knip": "6.49.0",
+    "lefthook": "2.2.4",
+    "prettier": "3.10.1",
+    "stylelint": "18.1.0",
+    "stylelint-config-standard": "41.1.0",
+    "stylelint-declaration-strict-value": "1.13.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "astro": "7.5.1"
+  }
+}

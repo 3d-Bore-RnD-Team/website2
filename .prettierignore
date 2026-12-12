@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.tsbuild/
+coverage/
+reports/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+docs/
+sketch/
+.cursor/
+CLAUDE.md
+GEMINI.md

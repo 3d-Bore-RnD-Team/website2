@@ -1,0 +1,6 @@
+@import url("./tokens/tokens.css");
+
+body {
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+}

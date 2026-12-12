@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXXY — Dynamic 2.5D Mascot Rig</title>
+  <style>
+    :root {
+      --paper: #f6f5f1;
+      --surface: #ffffff;
+      --ink: #141413;
+      --ink-muted: #6b6a65;
+      --rule: #dedcd4;
+      --rule-strong: #c5c2b8;
+      --cobalt: #3065ef;
+      --cobalt-ink: #ffffff;
+      --cobalt-tint: #eef3fe;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 0.8125rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 0.9rem;
+    }
+
+    .brand-sub {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Main workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      min-height: 0;
+    }
+
+    /* Left: drafting stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--rule-strong) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden;
+      perspective: 900px;
+    }
+
+    .stage-mark {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .stage-mark.tl { top: 18px; left: 22px; }
+    .stage-mark.br { bottom: 18px; right: 22px; }
+
+    .rig-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    #exxy-svg {
+      width: min(270px, 62vw);
+      height: auto;
+      overflow: visible;
+      user-select: none;
+    }
+
+    /* Grounded contact shadow on the drafting mat */
+    .ground-shadow {
+      width: 120px;
+      height: 16px;
+      margin-top: 18px;
+      border-radius: 50%;
+      background: rgba(20, 20, 19, 0.11);
+      filter: blur(5px);
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    /* Parallax & animation layers */
+    #body,
+    #head-group,
+    #visor-layer,
+    #eyes-mover,
+    #nozzle-collar,
+    #nozzle-tip {
+      will-change: transform;
+    }
+
+    /* Toggleable expression groups */
+    .expr-group {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform-box: view-box;
+      transition: opacity 0.09s ease;
+    }
+
+    .expr-group.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Idle blink around each expression group's computed bbox center */
+    .expr-group.blinking {
+      animation: exxy-blink 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes exxy-blink {
+      0%   { transform: scaleY(1); }
+      45%  { transform: scaleY(0.05); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Right: control rail */
+    .rail {
+      background: var(--surface);
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rail-section {
+      padding: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .rail-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-label {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .expr-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .expr-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .expr-btn .key {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .expr-btn:hover {
+      border-color: var(--ink);
+      background: var(--paper);
+    }
+
+    .expr-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--cobalt-ink);
+    }
+
+    .expr-btn.active .key {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      border-color: var(--cobalt);
+      background: var(--cobalt-tint);
+    }
+
+    .switch {
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--rule-strong);
+      position: relative;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--surface);
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-btn[aria-pressed="true"] .switch {
+      background: var(--cobalt);
+    }
+
+    .toggle-btn[aria-pressed="true"] .switch::after {
+      transform: translateX(13px);
+    }
+
+    .hint-note {
+      margin: 0;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .footer {
+      padding: 10px 24px;
+      border-top: 1px solid var(--rule);
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 780px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        border-left: none;
+        border-top: 1px solid var(--rule);
+      }
+      .telemetry {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">EXXY</span>
+      <span class="brand-sub">2.5D PARALLAX RIG / 02</span>
+    </div>
+    <div class="telemetry">
+      <span>STATE <strong id="tel-state">DEFAULT</strong></span>
+      <span>YAW <strong id="tel-yaw">0.0°</strong></span>
+      <span>PITCH <strong id="tel-pitch">0.0°</strong></span>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="stage" aria-label="EXXY mascot stage">
+      <span class="stage-mark tl">SPRING RIG • 60FPS</span>
+      <span class="stage-mark br">CLICK EXXY TO POKE</span>
+
+      <div id="rig-wrap" class="rig-wrap" title="Click EXXY">
+        <svg
+          id="exxy-svg"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 300 442"
+          role="img"
+          aria-label="EXXY mascot"
+        >
+          <defs>
+            <!-- Clip the shifting visor to the head silhouette so it wraps like a 3D helmet -->
+            <clipPath id="head-clip">
+              <path
+                d="M 8 150
+                   C 8 71.5 71.5 8 150 8
+                   C 228.5 8 292 71.5 292 150
+                   L 292 254
+                   C 292 279 272 300 246 300
+                   L 54 300
+                   C 28 300 8 279 8 254 Z"
+              />
+            </clipPath>
+          </defs>
+
+          <!-- Unified #body layer with depth-separated parallax sub-groups -->
+          <g id="body">
+            <!-- Rear/lower nozzle layers counter-shift for 3D neck pivot -->
+            <path
+              id="nozzle-tip"
+              fill="#3065EF"
+              d="M 81 376
+                 L 219 376
+                 C 227.5 376 231.2 386.6 224.2 391.4
+                 L 155.5 438.4
+                 C 152.2 440.7 147.8 440.7 144.5 438.4
+                 L 75.8 391.4
+                 C 68.8 386.6 72.5 376 81 376 Z"
+            />
+
+            <path
+              id="nozzle-collar"
+              fill="#3065EF"
+              d="M 34 321
+                 L 266 321
+                 C 272.5 321 277.5 326.5 276.8 333
+                 C 275 348.5 262.5 360 247 360
+                 L 53 360
+                 C 37.5 360 25 348.5 23.2 333
+                 C 22.5 326.5 27.5 321 34 321 Z"
+            />
+
+            <!-- Head assembly -->
+            <g id="head-group">
+              <path
+                id="head-shell"
+                fill="#3065EF"
+                d="M 0 150
+                   C 0 67.16 67.16 0 150 0
+                   C 232.84 0 300 67.16 300 150
+                   L 300 256
+                   C 300 284.72 276.72 308 248 308
+                   L 52 308
+                   C 23.28 308 0 284.72 0 256 Z"
+              />
+
+              <!-- Visor + eyes clipped cleanly inside head-shell -->
+              <g clip-path="url(#head-clip)">
+                <g id="visor-layer">
+                  <path
+                    id="visor"
+                    fill="#FFFFFF"
+                    d="M 44 119
+                       Q 150 93 256 119
+                       C 274 123.5 286 139.5 286 158
+                       L 286 213
+                       C 286 225.5 278.5 233 267 237
+                       C 226 250 184 258.5 157 261.2
+                       C 152.3 261.7 147.7 261.7 143 261.2
+                       C 116 258.5 74 250 33 237
+                       C 21.5 233 14 225.5 14 213
+                       L 14 158
+                       C 14 139.5 26 123.5 44 119 Z"
+                  />
+
+                  <!-- Movable eye group clamped inside visor -->
+                  <g id="eyes-mover" fill="#3065EF">
+                    <g id="expr-default" class="expr-group active">
+                      <path d="M 81 162.5 C 81 148.4 92.4 137 106.5 137 C 120.6 137 132 148.4 132 162.5 L 132 208.2 C 132 210.4 129.8 211.9 127.7 211.1 C 114.2 205.8 98.8 205.8 85.3 211.1 C 83.2 211.9 81 210.4 81 208.2 Z" />
+                      <path d="M 168 162.5 C 168 148.4 179.4 137 193.5 137 C 207.6 137 219 148.4 219 162.5 L 219 208.2 C 219 210.4 216.8 211.9 214.7 211.1 C 201.2 205.8 185.8 205.8 172.3 211.1 C 170.2 211.9 168 210.4 168 208.2 Z" />
+                    </g>
+
+                    <g id="expr-happy" class="expr-group">
+                      <path d="M 81 192.5 C 81 178.4 92.4 167 106.5 167 C 120.6 167 132 178.4 132 192.5 L 132 198.2 C 132 200.4 129.9 202 127.8 201.4 C 113.9 197.6 99.1 197.6 85.2 201.4 C 83.1 202 81 200.4 81 198.2 Z" />
+                      <path d="M 168 192.5 C 168 178.4 179.4 167 193.5 167 C 207.6 167 219 178.4 219 192.5 L 219 198.2 C 219 200.4 216.9 202 214.8 201.4 C 200.9 197.6 186.1 197.6 172.2 201.4 C 170.1 202 168 200.4 168 198.2 Z" />
+                    </g>
+
+                    <g id="expr-mad" class="expr-group">
+                      <path d="M 90.2 162.8 C 103.5 169.2 117.8 172.8 132.4 174.1 C 134.8 174.3 136.4 176.5 135.9 178.9 C 133.4 192.2 122.4 202 109.5 202 C 95.4 202 84 190.6 84 176.5 C 84 172.1 85.1 168 87.1 164.3 C 87.8 162.9 89 162.2 90.2 162.8 Z" />
+                      <path d="M 209.8 162.8 C 196.5 169.2 182.2 172.8 167.6 174.1 C 165.2 174.3 163.6 176.5 164.1 178.9 C 166.6 192.2 177.6 202 190.5 202 C 204.6 202 216 190.6 216 176.5 C 216 172.1 214.9 168 212.9 164.3 C 212.2 162.9 211 162.2 209.8 162.8 Z" />
+                    </g>
+
+                    <g id="expr-sad" class="expr-group">
+                      <path d="M 125.8 162.8 C 112.5 169.2 98.2 172.8 83.6 174.1 C 81.2 174.3 79.6 176.5 80.1 178.9 C 82.6 192.2 93.6 202 106.5 202 C 120.6 202 132 190.6 132 176.5 C 132 172.1 130.9 168 128.9 164.3 C 128.2 162.9 127 162.2 125.8 162.8 Z" />
+                      <path d="M 174.2 162.8 C 187.5 169.2 201.8 172.8 216.4 174.1 C 218.8 174.3 220.4 176.5 219.9 178.9 C 217.4 192.2 206.4 202 193.5 202 C 179.4 202 168 190.6 168 176.5 C 168 172.1 169.1 168 171.1 164.3 C 171.8 162.9 173 162.2 174.2 162.8 Z" />
+                    </g>
+
+                    <g id="expr-shy" class="expr-group">
+                      <path d="M 90.2 206.2 C 103.5 199.8 117.8 196.2 132.4 194.9 C 134.8 194.7 136.4 192.5 135.9 190.1 C 133.4 176.8 122.4 167 109.5 167 C 95.4 167 84 178.4 84 192.5 C 84 196.9 85.1 201 87.1 204.7 C 87.8 206.1 89 206.8 90.2 206.2 Z" />
+                      <path d="M 209.8 206.2 C 196.5 199.8 182.2 196.2 167.6 194.9 C 165.2 194.7 163.6 192.5 164.1 190.1 C 166.6 176.8 177.6 167 190.5 167 C 204.6 167 216 178.4 216 192.5 C 216 196.9 214.9 201 212.9 204.7 C 212.2 206.1 211 206.8 209.8 206.2 Z" />
+                    </g>
+
+                    <g id="expr-focused" class="expr-group">
+                      <rect x="84" y="139" width="51" height="81" rx="25.5" />
+                      <rect x="165" y="139" width="51" height="81" rx="25.5" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <div id="ground-shadow" class="ground-shadow"></div>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Expression and motion controls">
+      <div class="rail-section">
+        <h2 class="section-label">Expressions</h2>
+        <div id="expr-bar" class="expr-list">
+          <button class="expr-btn active" data-expr="default">Default <span class="key">1</span></button>
+          <button class="expr-btn" data-expr="happy">Happy <span class="key">2</span></button>
+          <button class="expr-btn" data-expr="mad">Mad <span class="key">3</span></button>
+          <button class="expr-btn" data-expr="sad">Sad <span class="key">4</span></button>
+          <button class="expr-btn" data-expr="shy">Shy <span class="key">5</span></button>
+          <button class="expr-btn" data-expr="focused">Focused <span class="key">6</span></button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <h2 class="section-label">Motion</h2>
+        <div class="toggle-list">
+          <button id="btn-blink" class="toggle-btn" aria-pressed="true">
+            <span>Idle Blink</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button id="btn-float" class="toggle-btn" aria-pressed="true">
+            <span>Float Hover</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button id="btn-peek" class="toggle-btn" aria-pressed="true">
+            <span>Auto-Peek (Idle)</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <h2 class="section-label">Rig Notes</h2>
+        <p class="hint-note">
+          Eyes lead on a tight spring, the visor wraps inside the head clip for a 3D turn, and the nozzle counter-shifts as a pivot. Click EXXY to test squash &amp; recoil.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>KEYS 1–6 SWITCH EXPRESSION</span>
+    <span>2.5D PARALLAX + SPRING PHYSICS</span>
+  </footer>
+
+  <script>
+    (() => {
+      const EXPRESSIONS = ["default", "happy", "mad", "sad", "shy", "focused"];
+
+      const rigWrap = document.getElementById("rig-wrap");
+      const svgEl = document.getElementById("exxy-svg");
+      const headGroup = document.getElementById("head-group");
+      const visorLayer = document.getElementById("visor-layer");
+      const visorEl = document.getElementById("visor");
+      const eyesMover = document.getElementById("eyes-mover");
+      const nozzleCollar = document.getElementById("nozzle-collar");
+      const nozzleTip = document.getElementById("nozzle-tip");
+      const groundShadow = document.getElementById("ground-shadow");
+      const exprBar = document.getElementById("expr-bar");
+
+      const telState = document.getElementById("tel-state");
+      const telYaw = document.getElementById("tel-yaw");
+      const telPitch = document.getElementById("tel-pitch");
+
+      const btnBlink = document.getElementById("btn-blink");
+      const btnFloat = document.getElementById("btn-float");
+      const btnPeek = document.getElementById("btn-peek");
+
+      // Compute white visor bounding box from SVG coordinates
+      const visorBox = visorEl.getBBox();
+      const innerLeft = visorBox.x + visorBox.width * 0.055;
+      const innerRight = visorBox.x + visorBox.width * 0.945;
+      const innerTop = visorBox.y + visorBox.height * 0.09;
+      const innerBottom = visorBox.y + visorBox.height * 0.85;
+
+      // Per-expression translation clamps & blink centers
+      const clamps = {};
+      EXPRESSIONS.forEach((name) => {
+        const group = document.getElementById(`expr-${name}`);
+        const bbox = group.getBBox();
+        const cx = bbox.x + bbox.width / 2;
+        const cy = bbox.y + bbox.height / 2;
+        group.style.transformOrigin = `${cx.toFixed(2)}px ${cy.toFixed(2)}px`;
+
+        clamps[name] = {
+          minX: Math.min(0, innerLeft - bbox.x),
+          maxX: Math.max(0, innerRight - (bbox.x + bbox.width)),
+          minY: Math.min(0, innerTop - bbox.y),
+          maxY: Math.max(0, innerBottom - (bbox.y + bbox.height))
+        };
+      });
+
+      // Simple 1D damped spring helper
+      function makeSpring(stiffness, damping) {
+        return { x: 0, v: 0, target: 0, k: stiffness, d: damping };
+      }
+
+      function stepSpring(s, dt) {
+        const force = (s.target - s.x) * s.k;
+        s.v = (s.v + force * dt) * Math.exp(-s.d * dt);
+        s.x += s.v * dt;
+        return s.x;
+      }
+
+      // Staggered springs: eyes lead, head/visor follow, nozzle trails
+      const springs = {
+        eyeX: makeSpring(210, 16),
+        eyeY: makeSpring(210, 16),
+        headX: makeSpring(115, 13),
+        headY: makeSpring(115, 13),
+        nozzleX: makeSpring(85, 12),
+        nozzleY: makeSpring(85, 12),
+        squash: makeSpring(260, 14) // 0 = neutral, >0 = wide/squashed, <0 = tall/stretched
+      };
+
+      const state = {
+        activeExpr: "default",
+        pointerNx: 0,
+        pointerNy: 0,
+        lastPointerTime: performance.now(),
+        pointerInside: false,
+        peekNx: 0,
+        peekNy: 0,
+        peekTimer: null,
+        blinkEnabled: true,
+        blinkTimer: null,
+        floatEnabled: true,
+        peekEnabled: true
+      };
+
+      function popSquash(amount = 0.08) {
+        springs.squash.v += amount * 18;
+      }
+
+      function setExpression(name) {
+        if (!clamps[name]) return;
+        state.activeExpr = name;
+        telState.textContent = name.toUpperCase();
+
+        EXPRESSIONS.forEach((expr) => {
+          document.getElementById(`expr-${expr}`).classList.toggle("active", expr === name);
+        });
+
+        exprBar.querySelectorAll("button[data-expr]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.expr === name);
+        });
+
+        popSquash(0.075);
+      }
+
+      exprBar.querySelectorAll("button[data-expr]").forEach((btn) => {
+        btn.addEventListener("click", () => setExpression(btn.dataset.expr));
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < EXPRESSIONS.length) {
+          setExpression(EXPRESSIONS[idx]);
+        }
+      });
+
+      // Click / poke interaction
+      rigWrap.addEventListener("click", () => {
+        popSquash(0.14);
+        triggerBlink();
+      });
+
+      // Pointer tracking
+      window.addEventListener("mousemove", (e) => {
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.42;
+        const reachX = Math.max(window.innerWidth * 0.34, rect.width * 1.1);
+        const reachY = Math.max(window.innerHeight * 0.34, rect.height * 1.1);
+
+        state.pointerNx = Math.max(-1, Math.min(1, (e.clientX - cx) / reachX));
+        state.pointerNy = Math.max(-1, Math.min(1, (e.clientY - cy) / reachY));
+        state.lastPointerTime = performance.now();
+        state.pointerInside = true;
+      });
+
+      document.addEventListener("mouseleave", () => {
+        state.pointerInside = false;
+        state.pointerNx = 0;
+        state.pointerNy = 0;
+      });
+
+      // Idle blink
+      function triggerBlink() {
+        const activeGroup = document.getElementById(`expr-${state.activeExpr}`);
+        if (!activeGroup) return;
+        activeGroup.classList.remove("blinking");
+        void activeGroup.getBoundingClientRect();
+        activeGroup.classList.add("blinking");
+      }
+
+      function scheduleNextBlink() {
+        clearTimeout(state.blinkTimer);
+        if (!state.blinkEnabled) return;
+        const delay = 2200 + Math.random() * 2800;
+        state.blinkTimer = setTimeout(() => {
+          triggerBlink();
+          scheduleNextBlink();
+        }, delay);
+      }
+
+      // Auto-peek when cursor is idle
+      function scheduleNextPeek() {
+        clearTimeout(state.peekTimer);
+        if (!state.peekEnabled) return;
+        const delay = 1600 + Math.random() * 2200;
+        state.peekTimer = setTimeout(() => {
+          const isIdle = !state.pointerInside || (performance.now() - state.lastPointerTime > 1800);
+          if (isIdle) {
+            if (Math.random() < 0.32) {
+              // Return to center
+              state.peekNx = 0;
+              state.peekNy = 0;
+            } else {
+              // Peek toward a corner or side
+              const angle = Math.random() * Math.PI * 2;
+              const mag = 0.55 + Math.random() * 0.4;
+              state.peekNx = Math.cos(angle) * mag;
+              state.peekNy = Math.sin(angle) * mag * 0.7;
+            }
+          }
+          scheduleNextPeek();
+        }, delay);
+      }
+
+      // Controls
+      btnBlink.addEventListener("click", () => {
+        state.blinkEnabled = !state.blinkEnabled;
+        btnBlink.setAttribute("aria-pressed", String(state.blinkEnabled));
+        if (state.blinkEnabled) {
+          triggerBlink();
+          scheduleNextBlink();
+        } else {
+          clearTimeout(state.blinkTimer);
+        }
+      });
+
+      btnFloat.addEventListener("click", () => {
+        state.floatEnabled = !state.floatEnabled;
+        btnFloat.setAttribute("aria-pressed", String(state.floatEnabled));
+      });
+
+      btnPeek.addEventListener("click", () => {
+        state.peekEnabled = !state.peekEnabled;
+        btnPeek.setAttribute("aria-pressed", String(state.peekEnabled));
+        if (state.peekEnabled) {
+          scheduleNextPeek();
+        } else {
+          clearTimeout(state.peekTimer);
+          state.peekNx = 0;
+          state.peekNy = 0;
+        }
+      });
+
+      // Main 60fps animation loop
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.04, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const isIdle = !state.pointerInside || (now - state.lastPointerTime > 1800);
+        const nx = (isIdle && state.peekEnabled) ? state.peekNx : state.pointerNx;
+        const ny = (isIdle && state.peekEnabled) ? state.peekNy : state.pointerNy;
+
+        // Drive spring targets
+        springs.eyeX.target = nx;
+        springs.eyeY.target = ny;
+        springs.headX.target = nx;
+        springs.headY.target = ny;
+        springs.nozzleX.target = nx;
+        springs.nozzleY.target = ny;
+        springs.squash.target = 0;
+
+        const ex = stepSpring(springs.eyeX, dt);
+        const ey = stepSpring(springs.eyeY, dt);
+        const hx = stepSpring(springs.headX, dt);
+        const hy = stepSpring(springs.headY, dt);
+        const nzx = stepSpring(springs.nozzleX, dt);
+        const nzy = stepSpring(springs.nozzleY, dt);
+        const sq = stepSpring(springs.squash, dt);
+
+        // Smooth breathing/floating wave
+        const floatY = state.floatEnabled ? Math.sin(now * 0.0022) * 8 : 0;
+        const floatTilt = state.floatEnabled ? Math.sin(now * 0.0014) * 1.4 : 0;
+
+        // 1. Whole-rig 3D head turn + lean + squash-and-stretch
+        const yawDeg = hx * 16;          // Left/right head turn
+        const pitchDeg = -hy * 11;       // Up/down nod
+        const rollDeg = hx * 4.5 + floatTilt;
+        const scaleX = 1 + sq;
+        const scaleY = 1 - sq;
+
+        rigWrap.style.transform =
+          `translate3d(${(hx * 7).toFixed(2)}px, ${(floatY + hy * 4).toFixed(2)}px, 0) ` +
+          `rotateY(${yawDeg.toFixed(2)}deg) rotateX(${pitchDeg.toFixed(2)}deg) rotateZ(${rollDeg.toFixed(2)}deg) ` +
+          `scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+
+        // 2. Internal 2.5D parallax inside SVG
+        // Visor slides across the curved head (clipped to #head-clip)
+        const visorTx = hx * 15;
+        const visorTy = hy * 9;
+        visorLayer.style.transform = `translate(${visorTx.toFixed(2)}px, ${visorTy.toFixed(2)}px)`;
+
+        // Eyes move further inside the visor, clamped to active expression bounds
+        const c = clamps[state.activeExpr];
+        const eyeTx = ex >= 0 ? ex * c.maxX * 0.72 : -ex * c.minX * 0.72;
+        const eyeTy = ey >= 0 ? ey * c.maxY * 0.72 : -ey * c.minY * 0.72;
+        eyesMover.style.transform = `translate(${eyeTx.toFixed(2)}px, ${eyeTy.toFixed(2)}px)`;
+
+        // Head shell shifts slightly forward
+        headGroup.style.transform = `translate(${(hx * 2.5).toFixed(2)}px, ${(hy * 2).toFixed(2)}px)`;
+
+        // Nozzle collar & tip counter-shift to sell the 3D pivot underneath
+        nozzleCollar.style.transform = `translate(${(-nzx * 3.5).toFixed(2)}px, ${(-nzy * 2).toFixed(2)}px)`;
+        nozzleTip.style.transform = `translate(${(-nzx * 6.5).toFixed(2)}px, ${(-nzy * 3.5).toFixed(2)}px)`;
+
+        // Ground shadow reacts to float height & horizontal lean
+        const shadowScale = 1 - (floatY / 80);
+        const shadowOpacity = 0.12 - (floatY / 260);
+        groundShadow.style.transform =
+          `translateX(${(hx * 10).toFixed(2)}px) scale(${shadowScale.toFixed(3)})`;
+        groundShadow.style.opacity = Math.max(0.05, shadowOpacity).toFixed(3);
+
+        // Telemetry
+        telYaw.textContent = `${yawDeg >= 0 ? "+" : ""}${yawDeg.toFixed(1)}°`;
+        telPitch.textContent = `${pitchDeg >= 0 ? "+" : ""}${pitchDeg.toFixed(1)}°`;
+
+        requestAnimationFrame(animate);
+      }
+
+      // Start idle behaviors & render loop
+      scheduleNextBlink();
+      scheduleNextPeek();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
