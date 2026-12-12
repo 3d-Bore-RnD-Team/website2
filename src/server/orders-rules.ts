@@ -21,9 +21,17 @@ export const publishDecision = (
   status: OrderStatus,
   consentGranted: boolean,
   isPublished: boolean,
+  currentlyPublished: boolean,
 ): { readonly ok: true; readonly isPublished: boolean } | { readonly ok: false } => {
-  if (isPublished && !(status === "SELESAI" && consentGranted)) return { ok: false };
-  return { ok: true, isPublished: isPublished && consentGranted && status === "SELESAI" };
+  if (!consentGranted) {
+    if (currentlyPublished || !isPublished) return { ok: true, isPublished: false };
+    return { ok: false };
+  }
+  if (status !== "SELESAI") {
+    if (isPublished) return { ok: false };
+    return { ok: true, isPublished: false };
+  }
+  return { ok: true, isPublished };
 };
 
 export const pageOffset = (page: number): number => (page - 1) * ORDER_PAGE_SIZE;

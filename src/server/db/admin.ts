@@ -405,7 +405,19 @@ export interface PortfolioUpdate {
 export const savePortfolio = async (db: AppDatabase, orderId: string, input: PortfolioUpdate) => {
   const order = (await db.select().from(orders).where(eq(orders.id, orderId)).limit(1))[0];
   if (order === undefined) return null;
-  const decision = publishDecision(order.status as OrderStatus, input.consentGranted, input.isPublished);
+  const existingPortfolio = (
+    await db
+      .select({ id: portfolioItems.id, isPublished: portfolioItems.isPublished })
+      .from(portfolioItems)
+      .where(eq(portfolioItems.orderId, orderId))
+      .limit(1)
+  )[0];
+  const decision = publishDecision(
+    order.status as OrderStatus,
+    input.consentGranted,
+    input.isPublished,
+    existingPortfolio?.isPublished === true,
+  );
   if (!decision.ok) return { error: "publish" as const };
   const now = input.now.toISOString();
   const existingConsent = (
@@ -449,13 +461,6 @@ export const savePortfolio = async (db: AppDatabase, orderId: string, input: Por
     publishedAt: decision.isPublished ? now : null,
     updatedAt: now,
   };
-  const existingPortfolio = (
-    await db
-      .select({ id: portfolioItems.id })
-      .from(portfolioItems)
-      .where(eq(portfolioItems.orderId, orderId))
-      .limit(1)
-  )[0];
   if (existingPortfolio === undefined) {
     await db.insert(portfolioItems).values({ orderId, ...portfolioValues });
   } else {

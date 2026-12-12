@@ -1,3 +1,5 @@
+import type { OrderStatus } from "./status.ts";
+
 export interface PortfolioItemInput {
   readonly slug: string;
   readonly publicTitle: string;
@@ -7,6 +9,7 @@ export interface PortfolioItemInput {
   readonly isFeatured: boolean;
   readonly isPublished: boolean;
   readonly publishedAt: string | null;
+  readonly orderStatus?: OrderStatus;
 }
 
 export interface ConsentInput {
@@ -51,6 +54,7 @@ export const serializePublicPortfolioItem = (
   consent: ConsentInput,
   media: readonly PortfolioMediaInput[],
 ): PublicPortfolioItem | null => {
+  if (item.orderStatus !== undefined && item.orderStatus !== "SELESAI") return null;
   if (!consent.consentGranted || !item.isPublished) return null;
   const publicMedia = consent.allowPhotos
     ? media
