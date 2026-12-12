@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.vercel/
 .astro/
 .tsbuild/
 coverage/
@@ -7,3 +8,6 @@ reports/
 test-results/
 playwright-report/
 *.tsbuildinfo
+.env
+.env.*
+!.env.example
