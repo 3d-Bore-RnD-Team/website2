@@ -1,4 +1,4 @@
-import type { PublicAdmin } from "./server/login.ts";
+import type { PublicAdmin } from "./login.ts";
 
 declare global {
   namespace App {
