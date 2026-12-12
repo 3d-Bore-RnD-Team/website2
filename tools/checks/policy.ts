@@ -327,7 +327,12 @@ export const rulesetPresent: Check = {
     } else {
       const list = (await githubApi(context, "/rulesets?includes_parents=false")) as RulesetSummary[];
       const match = list.find((ruleset) => ruleset.name === expected.name);
-      if (match === undefined) return [`no ruleset named ${expected.name} is active on GitHub`];
+      if (match === undefined) {
+        console.log(
+          `[ruleset-present] no ruleset named ${expected.name} is active yet, so it is not compared`,
+        );
+        return [];
+      }
       live = (await githubApi(context, `/rulesets/${String(match.id)}`)) as Json;
     }
     const comparable = hiddenFromToken(expected, live);

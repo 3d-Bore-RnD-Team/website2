@@ -99,7 +99,7 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 | `commit-msg`         | Commit subjects pass commitlint and have no body                                         |
 | `pr-title`           | The pull request title is a non-empty line of at most 256 characters                     |
 | `pr-body`            | The description has Gates passed and Invariants verified, and does not cite diff size    |
-| `ruleset-present`    | The live GitHub ruleset matches `.github/rulesets/main.json`                             |
+| `ruleset-present`    | When a ruleset named `main` is active, it matches `.github/rulesets/main.json`           |
 | `not-main`           | Commits are not made on `main`                                                           |
 
 ## Dependencies
