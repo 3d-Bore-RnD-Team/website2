@@ -17,7 +17,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec astro preview --host 127.0.0.1 --port ${String(port)}`,
+    command: `python3 -m http.server ${String(port)} --bind 127.0.0.1 --directory dist/client`,
     url: baseURL,
     reuseExistingServer: false,
   },

@@ -201,6 +201,16 @@ export const portfolioMedia = pgTable("portfolio_media", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bucket: varchar("bucket", { length: 160 }).notNull(),
+    attemptedAt: timestamptz("attempted_at").notNull(),
+  },
+  (table) => [index("idx_rate_limits_bucket_time").on(table.bucket, table.attemptedAt)],
+);
+
 export const expenses = pgTable(
   "expenses",
   {
