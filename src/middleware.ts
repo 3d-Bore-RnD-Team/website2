@@ -1,4 +1,4 @@
-import { defineMiddleware } from "astro:middleware";
+import { defineMiddleware } from "astro/middleware";
 import { csrfAccepted, hashSessionToken, readCookie, sessionCookieName } from "./server/access.ts";
 import { systemClock } from "./server/clock.ts";
 import { loadConfig } from "./server/config.ts";
