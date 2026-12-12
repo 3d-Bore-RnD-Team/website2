@@ -3,6 +3,8 @@ import {
   ORDER_STATUSES,
   customerTrackingStep,
   isCompletedStatus,
+  isOrderStatus,
+  statusCounts,
   statusLabel,
   transitionOrder,
 } from "./status.ts";
@@ -15,6 +17,14 @@ it("labels every status in Indonesian and marks only SELESAI completed", () => {
   expect(statusLabel("SIAP_DIAMBIL")).toBe("Siap Diambil / Dikirim");
   expect(statusLabel("SELESAI")).toBe("Selesai");
   expect(statusLabel("DIBATALKAN")).toBe("Dibatalkan");
+  expect(isOrderStatus("SELESAI")).toBe(true);
+  expect(isOrderStatus("NOPE")).toBe(false);
+  expect(
+    statusCounts([
+      { status: "ANTRIAN", total: 2 },
+      { status: "NOPE", total: 9 },
+    ]).ANTRIAN,
+  ).toBe(2);
   const steps = [1, 2, 3, 4, 5, 6, null];
   ORDER_STATUSES.forEach((status, index) => {
     expect(customerTrackingStep(status)).toBe(steps[index]);

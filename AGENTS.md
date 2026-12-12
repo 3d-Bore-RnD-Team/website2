@@ -109,6 +109,9 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 | `astro`                              | Site framework from the TSD: static pages, server routes later            |
 | `@astrojs/vercel`                    | Vercel adapter: static marketing pages, server routes for /api and /admin |
 | `@neondatabase/serverless`           | Neon Postgres driver for serverless queries                               |
+| `@vercel/blob`                       | Stores portfolio photos in Vercel Blob                                    |
+| `sharp`                              | Strips image metadata and saves portfolio photos as WebP                  |
+| `ws`                                 | WebSocket constructor for Neon pooled transactions                        |
 | `drizzle-orm`                        | Typed schema and queries for the Neon database                            |
 | `drizzle-kit`                        | Generates SQL migrations from the Drizzle schema                          |
 | `@astrojs/check`                     | `pnpm gate:types` runs `astro check`                                      |
@@ -131,6 +134,7 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 | `zod`                                | Advisory review verdicts and server input validation                      |
 | `@anthropic-ai/sdk`                  | The advisory review job                                                   |
 | `@types/node`                        | Node.js types for the tools package and the server                        |
+| `@types/ws`                          | Types for the Neon pool WebSocket constructor                             |
 | `@electric-sql/pglite`               | In-process Postgres for server tests; CI has no Neon branch               |
 | `tsx`                                | Runs seed and import scripts                                              |
 

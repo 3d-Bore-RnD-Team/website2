@@ -41,6 +41,91 @@ export const pricingInputSchema = z.object({
   agreedPriceIdr: rupiahSchema,
 });
 
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+export const uuidSchema = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+
+export const createOrderSchema = z.object({
+  customer: z.object({
+    fullName: z.string().trim().min(1).max(120),
+    phone: z.string().min(1).max(32),
+    instagramHandle: z.string().trim().max(64).nullable().optional(),
+    shopeeUsername: z.string().trim().max(64).nullable().optional(),
+    notes: z.string().max(4000).nullable().optional(),
+  }),
+  orderName: z.string().trim().min(1).max(160),
+  serviceType: serviceTypeSchema.optional(),
+  sourceChannel: sourceChannelSchema.optional(),
+  materialCode: z.string().trim().max(32).nullable().optional(),
+  materialColor: z.string().trim().max(48).nullable().optional(),
+  quantity: quantitySchema.optional(),
+  deadlineAt: dateSchema.nullable().optional(),
+  agreedPriceIdr: rupiahSchema.optional(),
+  paymentStatus: paymentStatusSchema.optional(),
+  paidAmountIdr: rupiahSchema.optional(),
+  estimatedGrams: gramsSchema.optional(),
+  actualGrams: gramsSchema.nullable().optional(),
+  filamentRateIdr: rupiahSchema.optional(),
+  operatorFeeIdr: rupiahSchema.optional(),
+  extraCostIdr: rupiahSchema.optional(),
+  channelFeeIdr: rupiahSchema.optional(),
+  internalNotes: z.string().max(4000).nullable().optional(),
+});
+
+export const patchOrderSchema = z.object({
+  orderName: z.string().trim().min(1).max(160).optional(),
+  materialColor: z.string().trim().max(48).nullable().optional(),
+  quantity: quantitySchema.optional(),
+  deadlineAt: dateSchema.nullable().optional(),
+  agreedPriceIdr: rupiahSchema.optional(),
+  paymentStatus: paymentStatusSchema.optional(),
+  paidAmountIdr: rupiahSchema.optional(),
+  operatorAdminId: uuidSchema.nullable().optional(),
+  internalNotes: z.string().max(4000).nullable().optional(),
+  status: orderStatusSchema.optional(),
+  publicStatusNote: z.string().max(240).nullable().optional(),
+  pricing: z
+    .object({
+      estimatedGrams: gramsSchema.optional(),
+      actualGrams: gramsSchema.nullable().optional(),
+      filamentRateIdr: rupiahSchema.optional(),
+      operatorFeeIdr: rupiahSchema.optional(),
+      extraCostIdr: rupiahSchema.optional(),
+      channelFeeIdr: rupiahSchema.optional(),
+    })
+    .optional(),
+});
+
+export const portfolioSchema = z.object({
+  consent: z.object({
+    consentGranted: z.boolean(),
+    consentChannel: z.string().trim().max(32).nullable().optional(),
+    allowPhotos: z.boolean(),
+    allowBasicSpecs: z.boolean(),
+    allowProjectStory: z.boolean(),
+    allowCustomerAttribution: z.boolean(),
+    publicAttributionLabel: z.string().trim().max(80).nullable().optional(),
+  }),
+  portfolio: z.object({
+    publicTitle: z.string().trim().min(1).max(140),
+    category: z.string().trim().min(1).max(48).optional(),
+    publicSummary: z.string().max(4000).nullable().optional(),
+    publicSpecs: z.record(z.string(), z.unknown()).nullable().optional(),
+    isFeatured: z.boolean().optional(),
+    isPublished: z.boolean(),
+  }),
+});
+
+export const expenseSchema = z.object({
+  expenseDate: dateSchema,
+  category: expenseCategorySchema,
+  description: z.string().trim().min(1).max(200),
+  amountIdr: z.number().int().positive(),
+  paidBy: paidBySchema,
+});
+
+export const monthQuerySchema = monthSchema;
+
 export const parsePhone = (value: unknown): NormalizedPhone => {
   const text = z.string().parse(value);
   const normalized = normalizePhone(text);

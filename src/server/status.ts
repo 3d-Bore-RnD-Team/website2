@@ -25,6 +25,27 @@ export interface StatusTransition {
   readonly unpublishPortfolio: boolean;
 }
 
+export const isOrderStatus = (value: string): value is OrderStatus =>
+  ORDER_STATUSES.some((status) => status === value);
+
+export const statusCounts = (
+  rows: readonly { readonly status: string; readonly total: number }[],
+): Record<OrderStatus, number> => {
+  const counts: Record<OrderStatus, number> = {
+    MENUNGGU_KONFIRMASI: 0,
+    ANTRIAN: 0,
+    PROSES_CETAK: 0,
+    FINISHING: 0,
+    SIAP_DIAMBIL: 0,
+    SELESAI: 0,
+    DIBATALKAN: 0,
+  };
+  for (const row of rows) {
+    if (isOrderStatus(row.status)) counts[row.status] = row.total;
+  }
+  return counts;
+};
+
 export const statusLabel = (status: OrderStatus): string => STATUS_LABELS[status];
 
 export const customerTrackingStep = (status: OrderStatus): number | null => {

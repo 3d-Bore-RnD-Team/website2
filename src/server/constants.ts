@@ -26,3 +26,5 @@ export const OPERATOR_FEE_ATTRIBUTION = "per_owner" as const;
 export const MATERIAL_RATE_POLICY = "uniform_default_snapshot" as const;
 export const CHANNEL_FEE_DEFAULT_IDR = 0;
 export const PRIMARY_MATERIAL_COUNT = 1;
+export const ORDER_PAGE_SIZE = 20;
+export const DEADLINE_SOON_MS = 48 * 60 * 60 * 1000;
