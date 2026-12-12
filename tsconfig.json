@@ -10,6 +10,6 @@
     "verbatimModuleSyntax": true,
     "types": ["node"]
   },
-  "include": [".astro/types.d.ts", "src/**/*", "e2e/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "e2e/**/*", "scripts/**/*"],
   "exclude": ["dist", "node_modules"]
 }

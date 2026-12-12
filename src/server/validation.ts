@@ -19,6 +19,17 @@ export const paymentStatusSchema = z.enum(PAYMENT_STATUSES);
 export const expenseCategorySchema = z.enum(EXPENSE_CATEGORIES);
 export const paidBySchema = z.enum(PAID_BY);
 export const orderCodeSchema = z.string().regex(/^ORD-\d{4}-\d{3,}$/);
+const phoneLast4Schema = z.string().regex(/^\d{4}$/);
+
+export const trackRequestSchema = z.object({
+  orderCode: orderCodeSchema,
+  phoneLast4: phoneLast4Schema,
+});
+
+export const loginRequestSchema = z.object({
+  username: z.string().trim().min(1).max(32),
+  password: z.string().min(1).max(200),
+});
 
 export const pricingInputSchema = z.object({
   estimatedGrams: gramsSchema,

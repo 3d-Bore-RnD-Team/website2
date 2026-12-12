@@ -131,6 +131,8 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 | `zod`                                | Advisory review verdicts and server input validation                      |
 | `@anthropic-ai/sdk`                  | The advisory review job                                                   |
 | `@types/node`                        | Node.js types for the tools package and the server                        |
+| `@electric-sql/pglite`               | In-process Postgres for server tests; CI has no Neon branch               |
+| `tsx`                                | Runs seed and import scripts                                              |
 
 ## Documents
 

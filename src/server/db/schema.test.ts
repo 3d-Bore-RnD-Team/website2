@@ -16,6 +16,7 @@ import {
   orders,
   portfolioItems,
   portfolioMedia,
+  rateLimits,
 } from "./schema.ts";
 
 const tables = [
@@ -30,6 +31,7 @@ const tables = [
   ["portfolio_items", portfolioItems],
   ["portfolio_media", portfolioMedia],
   ["expenses", expenses],
+  ["rate_limits", rateLimits],
 ] as const;
 
 it("names every table from the technical specification", () => {
