@@ -1,0 +1,2625 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D BORE — Menu Materi Pembelajaran Cetak 3D FDM</title>
+
+    <!-- Load Geom Google Font (weights 300, 400, 500, 600, 700) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geom:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================================
+       1. 3D BORE DESIGN SYSTEM — PRIMITIVE TOKENS
+       Primitives are defined ONLY in :root and mapped to semantic tokens below.
+       Components MUST reference semantic tokens only.
+       ========================================================================== */
+      :root {
+        /* Cobalt Surge */
+        --bore-cobalt-50: #eef3fe;
+        --bore-cobalt-100: #dae3fc;
+        --bore-cobalt-200: #b4c8f9;
+        --bore-cobalt-300: #8ba9f6;
+        --bore-cobalt-400: #5e87f3;
+        --bore-cobalt-500: #3065ef;
+        --bore-cobalt-600: #2753c4;
+        --bore-cobalt-700: #1f4199;
+        --bore-cobalt-800: #162d6c;
+        --bore-cobalt-900: #0c193c;
+
+        /* Midnight Navy */
+        --bore-navy-50: #ebedf0;
+        --bore-navy-100: #d1d5de;
+        --bore-navy-200: #a3acbd;
+        --bore-navy-300: #707e99;
+        --bore-navy-400: #384b70;
+        --bore-navy-500: #001848;
+        --bore-navy-600: #00143b;
+        --bore-navy-700: #000f2e;
+        --bore-navy-800: #000b20;
+        --bore-navy-900: #000612;
+
+        /* Blush Pop */
+        --bore-blush-50: #fff0f5;
+        --bore-blush-100: #fedeea;
+        --bore-blush-200: #febdd4;
+        --bore-blush-300: #fd99bc;
+        --bore-blush-400: #fc71a2;
+        --bore-blush-500: #fb4988;
+        --bore-blush-600: #ce3c70;
+        --bore-blush-700: #a12f57;
+        --bore-blush-800: #71213d;
+        --bore-blush-900: #3f1222;
+
+        /* Electric Chartreuse */
+        --bore-chartreuse-50: #fcfdf0;
+        --bore-chartreuse-100: #f9fbdd;
+        --bore-chartreuse-200: #f2f8bb;
+        --bore-chartreuse-300: #ebf495;
+        --bore-chartreuse-400: #e3ef6c;
+        --bore-chartreuse-500: #dbeb42;
+        --bore-chartreuse-600: #b4c136;
+        --bore-chartreuse-700: #8c962a;
+        --bore-chartreuse-800: #636a1e;
+        --bore-chartreuse-900: #373b11;
+
+        /* Neutral */
+        --bore-void-black: #0c0c0c;
+        --bore-charcoal-ink: #1e1e1e;
+        --bore-graphite-smoke: #303030;
+        --bore-white: #ffffff;
+
+        /* ========================================================================
+         2. SEMANTIC TOKENS — LIGHT MODE (DEFAULT)
+         ======================================================================== */
+        --bore-surface-default: var(--bore-white);
+        --bore-surface-subtle: var(--bore-cobalt-50);
+        --bore-surface-inverse: var(--bore-navy-500);
+        --bore-surface-navy: var(--bore-navy-500);
+        --bore-surface-navy-elevated: var(--bore-navy-600);
+        --bore-surface-navy-hover: var(--bore-navy-400);
+        --bore-surface-ink: var(--bore-void-black);
+        --bore-surface-brand: var(--bore-cobalt-500);
+        --bore-surface-brand-hover: var(--bore-cobalt-600);
+        --bore-surface-brand-disabled: var(--bore-cobalt-200);
+        --bore-surface-brand-soft: var(--bore-cobalt-300);
+        --bore-surface-accent: var(--bore-chartreuse-500);
+        --bore-surface-accent-hover: var(--bore-chartreuse-600);
+        --bore-surface-highlight: var(--bore-blush-500);
+
+        --bore-text-primary: var(--bore-void-black);
+        --bore-text-secondary: var(--bore-graphite-smoke);
+        --bore-text-inverse: var(--bore-white);
+        --bore-text-brand: var(--bore-cobalt-500);
+        --bore-text-accent: var(--bore-chartreuse-500);
+        --bore-text-highlight: var(--bore-blush-500);
+        --bore-text-on-brand: var(--bore-white);
+        --bore-text-on-navy: var(--bore-white);
+        --bore-text-on-navy-muted: var(--bore-cobalt-200);
+        --bore-text-on-accent: var(--bore-navy-500);
+        --bore-text-on-highlight: var(--bore-navy-500);
+
+        --bore-border-default: var(--bore-cobalt-200);
+        --bore-border-strong: var(--bore-void-black);
+        --bore-border-on-navy: var(--bore-navy-400);
+        --bore-border-on-brand: var(--bore-cobalt-300);
+
+        --bore-action-primary: var(--bore-cobalt-500);
+        --bore-action-primary-hover: var(--bore-cobalt-600);
+        --bore-action-primary-text: var(--bore-white);
+        --bore-action-secondary: var(--bore-chartreuse-500);
+        --bore-action-secondary-hover: var(--bore-chartreuse-600);
+        --bore-action-secondary-text: var(--bore-void-black);
+
+        /* ========================================================================
+         3. SPACING SCALE (4px base)
+         ======================================================================== */
+        --bore-space-4: 4px;
+        --bore-space-8: 8px;
+        --bore-space-12: 12px;
+        --bore-space-16: 16px;
+        --bore-space-24: 24px;
+        --bore-space-32: 32px;
+        --bore-space-48: 48px;
+        --bore-space-64: 64px;
+        --bore-space-96: 96px;
+        --bore-space-128: 128px;
+
+        /* ========================================================================
+         4. RADIUS SCALE
+         ======================================================================== */
+        --bore-radius-none: 0px;
+        --bore-radius-sm: 8px;
+        --bore-radius-md: 16px;
+        --bore-radius-lg: 32px;
+        --bore-radius-full: 999px;
+
+        /* ========================================================================
+         5. TYPOGRAPHY (Geom single family)
+         ======================================================================== */
+        --bore-font-family:
+          "Geom", "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      }
+
+      /* ==========================================================================
+       SEMANTIC TOKENS — DARK MODE OVERRIDE (Swaps semantic layer ONLY)
+       ========================================================================== */
+      [data-theme="dark"] {
+        --bore-surface-default: var(--bore-navy-500);
+        --bore-surface-subtle: var(--bore-navy-400);
+        --bore-surface-inverse: var(--bore-white);
+        --bore-surface-navy: var(--bore-navy-600);
+        --bore-surface-navy-elevated: var(--bore-navy-700);
+        --bore-surface-navy-hover: var(--bore-navy-400);
+        --bore-surface-ink: var(--bore-void-black);
+
+        --bore-text-primary: var(--bore-white);
+        --bore-text-secondary: var(--bore-cobalt-200);
+        --bore-text-inverse: var(--bore-void-black);
+        --bore-text-brand: var(--bore-cobalt-300);
+
+        --bore-border-default: var(--bore-navy-300);
+        --bore-border-strong: var(--bore-white);
+        --bore-border-on-navy: var(--bore-navy-300);
+      }
+
+      /* ==========================================================================
+       BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        font-family: var(--bore-font-family);
+        background-color: var(--bore-surface-default);
+        color: var(--bore-text-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        font-family: var(--bore-font-family);
+        background-color: var(--bore-surface-default);
+        color: var(--bore-text-primary);
+        line-height: 1.5;
+        overflow-x: hidden;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease;
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
+      /* Typography Hierarchy */
+      .type-h1 {
+        font-weight: 700;
+        font-size: clamp(2rem, 4.2vw, 3.5rem);
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+      }
+
+      .type-h2 {
+        font-weight: 600;
+        font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+        line-height: 1.18;
+      }
+
+      .type-h3 {
+        font-weight: 700;
+        font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+        line-height: 1.25;
+      }
+
+      .type-lead {
+        font-weight: 300;
+        font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+        line-height: 1.48;
+        max-width: 72ch;
+      }
+
+      .type-body {
+        font-weight: 300;
+        font-size: 0.96875rem;
+        line-height: 1.55;
+        max-width: 72ch;
+      }
+
+      .type-body-strong {
+        font-weight: 700;
+        font-size: 0.96875rem;
+        line-height: 1.55;
+      }
+
+      .type-caption {
+        font-weight: 400;
+        font-size: 0.875rem;
+        line-height: 1.4;
+      }
+
+      .type-label {
+        font-weight: 500;
+        font-size: 0.75rem;
+        line-height: 1.33;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* 24px Grid Geometric Icons (2px round-cap stroke) */
+      .bore-icon {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+      }
+
+      .bore-icon-sm {
+        width: 16px;
+        height: 16px;
+      }
+
+      .is-hidden {
+        display: none !important;
+      }
+
+      /* ==========================================================================
+       BSG CORE COMPONENTS
+       ========================================================================== */
+      .bore-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--bore-space-8);
+        padding: var(--bore-space-12) var(--bore-space-24);
+        border-radius: var(--bore-radius-sm);
+        border: 2px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+        font-family: var(--bore-font-family);
+        font-weight: 500;
+        font-size: 0.75rem;
+        line-height: 1.33;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .bore-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .bore-btn-primary {
+        background-color: var(--bore-action-primary);
+        color: var(--bore-action-primary-text);
+      }
+      .bore-btn-primary:hover:not(:disabled) {
+        background-color: var(--bore-action-primary-hover);
+      }
+
+      .bore-btn-secondary {
+        background-color: var(--bore-action-secondary);
+        color: var(--bore-action-secondary-text);
+      }
+      .bore-btn-secondary:hover:not(:disabled) {
+        background-color: var(--bore-action-secondary-hover);
+      }
+
+      .bore-btn-outline {
+        background-color: transparent;
+        border-color: var(--bore-border-strong);
+        color: var(--bore-text-primary);
+      }
+      .bore-btn-outline:hover:not(:disabled) {
+        background-color: var(--bore-surface-subtle);
+      }
+
+      .bore-btn-outline-light {
+        background-color: transparent;
+        border-color: var(--bore-text-on-brand);
+        color: var(--bore-text-on-brand);
+      }
+      .bore-btn-outline-light:hover:not(:disabled) {
+        background-color: var(--bore-surface-brand-hover);
+      }
+
+      .bore-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--bore-space-4);
+        padding: var(--bore-space-4) var(--bore-space-12);
+        border-radius: var(--bore-radius-full);
+        font-weight: 500;
+        font-size: 0.75rem;
+        line-height: 1.33;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .bore-tag-brand {
+        background-color: var(--bore-surface-brand);
+        color: var(--bore-text-on-brand);
+      }
+
+      .bore-tag-accent {
+        background-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+      }
+
+      .bore-tag-highlight {
+        background-color: var(--bore-surface-highlight);
+        color: var(--bore-text-on-highlight);
+      }
+
+      .bore-tag-subtle {
+        background-color: var(--bore-surface-subtle);
+        color: var(--bore-text-primary);
+        border: 1px solid var(--bore-border-default);
+      }
+
+      .bore-callout {
+        background-color: var(--bore-surface-subtle);
+        border-left: 4px solid var(--bore-surface-brand);
+        border-radius: 0 var(--bore-radius-sm) var(--bore-radius-sm) 0;
+        padding: var(--bore-space-16) var(--bore-space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-4);
+      }
+
+      .bore-eyebrow-brand {
+        color: var(--bore-text-brand);
+      }
+
+      /* ==========================================================================
+       TOP HEADER BAR (Midnight Navy Tone)
+       ========================================================================== */
+      .bore-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: var(--bore-surface-navy);
+        color: var(--bore-text-on-navy);
+        border-bottom: 1px solid var(--bore-border-on-navy);
+      }
+
+      .bore-header-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: var(--bore-space-16) var(--bore-space-24);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-16);
+      }
+
+      .bore-logo-link {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
+
+      .bore-logo-svg {
+        width: 148px;
+        height: 24px;
+        display: block;
+      }
+
+      .bore-header-path {
+        display: none;
+        align-items: center;
+        gap: var(--bore-space-8);
+        color: var(--bore-text-on-navy-muted);
+      }
+
+      .bore-header-path strong {
+        color: var(--bore-text-on-navy);
+        font-weight: 500;
+      }
+
+      .bore-header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--bore-space-8);
+        padding: var(--bore-space-8) var(--bore-space-12);
+        border-radius: var(--bore-radius-sm);
+        border: 1px solid var(--bore-border-on-navy);
+        background-color: var(--bore-surface-navy-elevated);
+        color: var(--bore-text-on-navy);
+        cursor: pointer;
+        font-family: var(--bore-font-family);
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .bore-theme-toggle:hover {
+        background-color: var(--bore-surface-navy-hover);
+        border-color: var(--bore-surface-accent);
+      }
+
+      @media (min-width: 900px) {
+        .bore-header-inner {
+          padding: var(--bore-space-16) var(--bore-space-48);
+        }
+        .bore-header-path {
+          display: flex;
+        }
+      }
+
+      /* ==========================================================================
+       HERO BANNER (Cobalt Brand Field + Supersonic Cones SVG Device)
+       ========================================================================== */
+      .bore-hero {
+        position: relative;
+        background-color: var(--bore-surface-brand);
+        color: var(--bore-text-on-brand);
+        overflow: hidden;
+        border-bottom: 1px solid var(--bore-border-on-brand);
+      }
+
+      .bore-supersonic-cones {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: min(560px, 65vw);
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .bore-hero-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: var(--bore-space-48) var(--bore-space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-32);
+      }
+
+      .bore-hero-copy {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-16);
+        max-width: 780px;
+      }
+
+      .bore-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        background-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+        padding: var(--bore-space-4) var(--bore-space-12);
+        border-radius: var(--bore-radius-sm);
+        width: fit-content;
+      }
+
+      .bore-metrics-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-metric-pill {
+        background-color: var(--bore-surface-navy);
+        color: var(--bore-text-on-navy);
+        padding: var(--bore-space-12) var(--bore-space-24);
+        border-radius: var(--bore-radius-md);
+        display: flex;
+        align-items: baseline;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-metric-val {
+        color: var(--bore-text-accent);
+        font-weight: 700;
+        font-size: 1.125rem;
+      }
+
+      .bore-metric-lbl {
+        color: var(--bore-text-on-navy-muted);
+      }
+
+      @media (min-width: 900px) {
+        .bore-hero-inner {
+          padding: var(--bore-space-64) var(--bore-space-48);
+        }
+      }
+
+      /* ==========================================================================
+       MAIN CONTAINER
+       ========================================================================== */
+      .bore-container {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: var(--bore-space-32) var(--bore-space-24) var(--bore-space-96);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-48);
+      }
+
+      @media (min-width: 900px) {
+        .bore-container {
+          padding: var(--bore-space-48) var(--bore-space-48) var(--bore-space-96);
+        }
+      }
+
+      /* ==========================================================================
+       TIMELINE NAVIGATION BAR (KEY UX UPGRADE #2)
+       Full-width sharp sticky bar: [Semua Materi] | [Minggu 1 — Minggu 2 — Minggu 3 — Minggu 4] | [Search]
+       ========================================================================== */
+      .bore-timeline-nav {
+        position: sticky;
+        top: 61px;
+        z-index: 30;
+        background-color: var(--bore-surface-default);
+        border: 2px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-md);
+        padding: var(--bore-space-16) var(--bore-space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-16);
+      }
+
+      .bore-timeline-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-16);
+      }
+
+      .bore-all-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--bore-space-12);
+        padding: var(--bore-space-12) var(--bore-space-16);
+        border-radius: var(--bore-radius-sm);
+        border: 2px solid var(--bore-border-default);
+        background-color: var(--bore-surface-subtle);
+        color: var(--bore-text-primary);
+        cursor: pointer;
+        font-family: var(--bore-font-family);
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .bore-all-btn:hover {
+        border-color: var(--bore-surface-brand);
+      }
+
+      .bore-all-btn.is-active {
+        background-color: var(--bore-surface-brand);
+        border-color: var(--bore-surface-brand);
+        color: var(--bore-text-on-brand);
+      }
+
+      .bore-all-btn.is-active .bore-all-count {
+        background-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+      }
+
+      .bore-all-count {
+        padding: 2px var(--bore-space-8);
+        border-radius: var(--bore-radius-full);
+        background-color: var(--bore-surface-default);
+        color: var(--bore-text-primary);
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .bore-search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+        max-width: 360px;
+      }
+
+      .bore-search-icon {
+        position: absolute;
+        left: var(--bore-space-12);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bore-text-secondary);
+        pointer-events: none;
+      }
+
+      .bore-search-input {
+        width: 100%;
+        padding: var(--bore-space-12) var(--bore-space-12) var(--bore-space-12) 40px;
+        background-color: var(--bore-surface-subtle);
+        border: 1px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-sm);
+        color: var(--bore-text-primary);
+        font-family: var(--bore-font-family);
+        font-size: 0.875rem;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .bore-search-input::placeholder {
+        color: var(--bore-text-secondary);
+      }
+
+      .bore-search-input:focus {
+        border-color: var(--bore-surface-brand);
+      }
+
+      /* Connected Timeline Track (Horizontal on Desktop/Tablet, Vertical on Mobile) */
+      .bore-timeline-track-wrap {
+        position: relative;
+        padding-top: var(--bore-space-8);
+        border-top: 1px solid var(--bore-border-default);
+      }
+
+      .bore-timeline-list {
+        position: relative;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--bore-space-8);
+      }
+
+      /* Continuous Horizontal Connecting Line behind markers */
+      .bore-timeline-line-bg {
+        position: absolute;
+        top: 20px; /* Center of 40px circular marker */
+        left: 12.5%;
+        right: 12.5%;
+        height: 3px;
+        background-color: var(--bore-border-default);
+        z-index: 1;
+      }
+
+      .bore-timeline-line-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 0%;
+        background-color: var(--bore-surface-brand);
+        transition: width 0.3s ease;
+      }
+
+      .bore-timeline-node {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: var(--bore-space-8);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: var(--bore-space-4);
+        font-family: var(--bore-font-family);
+        color: var(--bore-text-primary);
+      }
+
+      .bore-node-marker {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--bore-radius-full);
+        border: 2px solid var(--bore-border-default);
+        background-color: var(--bore-surface-default);
+        color: var(--bore-text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.15s ease;
+      }
+
+      .bore-timeline-node:hover .bore-node-marker {
+        border-color: var(--bore-surface-brand);
+        color: var(--bore-text-brand);
+      }
+
+      /* Active Node */
+      .bore-timeline-node.is-active .bore-node-marker {
+        background-color: var(--bore-surface-brand);
+        border-color: var(--bore-surface-brand);
+        color: var(--bore-text-on-brand);
+        transform: scale(1.08);
+      }
+
+      /* Completed Week Node (both sessions done) */
+      .bore-timeline-node.is-week-done .bore-node-marker {
+        background-color: var(--bore-surface-accent);
+        border-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+      }
+
+      .bore-node-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .bore-node-title {
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: var(--bore-text-primary);
+      }
+
+      .bore-timeline-node.is-active .bore-node-title {
+        color: var(--bore-text-brand);
+      }
+
+      .bore-node-sub {
+        font-size: 0.75rem;
+        color: var(--bore-text-secondary);
+      }
+
+      .bore-node-status {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px var(--bore-space-8);
+        border-radius: var(--bore-radius-full);
+        background-color: var(--bore-surface-subtle);
+        color: var(--bore-text-secondary);
+        margin-top: 2px;
+      }
+
+      .bore-timeline-node.is-week-done .bore-node-status {
+        background-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+      }
+
+      /* Mobile Vertical Connected Timeline (< 768px) */
+      @media (max-width: 767px) {
+        .bore-timeline-nav {
+          position: static;
+        }
+        .bore-timeline-list {
+          grid-template-columns: 1fr;
+          gap: var(--bore-space-12);
+        }
+        .bore-timeline-line-bg {
+          top: 20px;
+          bottom: 20px;
+          left: 23px;
+          right: auto;
+          width: 3px;
+          height: auto;
+        }
+        .bore-timeline-line-fill {
+          width: 100% !important;
+          height: 0%;
+          transition: height 0.3s ease;
+        }
+        .bore-timeline-node {
+          flex-direction: row;
+          text-align: left;
+          align-items: center;
+          gap: var(--bore-space-16);
+        }
+        .bore-node-meta {
+          align-items: flex-start;
+        }
+      }
+
+      /* ==========================================================================
+       SECTIONS & RINGKASAN KURIKULUM TABLE
+       ========================================================================== */
+      .bore-section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-24);
+        scroll-margin-top: 190px;
+      }
+
+      .bore-section-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-md);
+        background-color: var(--bore-surface-default);
+      }
+
+      .bore-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      .bore-table th {
+        background-color: var(--bore-surface-navy);
+        color: var(--bore-text-on-navy);
+        padding: var(--bore-space-16) var(--bore-space-24);
+        white-space: nowrap;
+      }
+
+      .bore-table td {
+        padding: var(--bore-space-16) var(--bore-space-24);
+        border-bottom: 1px solid var(--bore-border-default);
+        vertical-align: top;
+      }
+
+      .bore-table tbody tr {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .bore-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .bore-table tbody tr:hover {
+        background-color: var(--bore-surface-subtle);
+      }
+
+      /* ==========================================================================
+       SESSION CARDS GRID (2-col desktop, 1-col mobile)
+       ========================================================================== */
+      .bore-sessions-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--bore-space-24);
+      }
+
+      @media (min-width: 900px) {
+        .bore-sessions-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .bore-card {
+        background-color: var(--bore-surface-default);
+        border: 1px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-md);
+        padding: var(--bore-space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-16);
+        transition: border-color 0.15s ease;
+      }
+
+      .bore-card:hover {
+        border-color: var(--bore-surface-brand);
+      }
+
+      .bore-card.is-completed {
+        border-color: var(--bore-surface-brand);
+        border-width: 2px;
+      }
+
+      .bore-card-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-complete-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--bore-space-4);
+        padding: var(--bore-space-8) var(--bore-space-12);
+        border-radius: var(--bore-radius-sm);
+        border: 1px solid var(--bore-border-default);
+        background-color: var(--bore-surface-subtle);
+        color: var(--bore-text-primary);
+        cursor: pointer;
+        font-family: var(--bore-font-family);
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .bore-complete-btn:hover {
+        border-color: var(--bore-surface-brand);
+      }
+
+      .bore-complete-btn.is-done {
+        background-color: var(--bore-surface-accent);
+        color: var(--bore-text-on-accent);
+        border-color: var(--bore-surface-accent);
+      }
+
+      /* Visual Time-Split Bar */
+      .bore-timesplit {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-4);
+      }
+
+      .bore-timesplit-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--bore-space-8);
+        color: var(--bore-text-secondary);
+        font-size: 0.7rem;
+      }
+
+      .bore-timesplit-bar {
+        display: flex;
+        height: 8px;
+        width: 100%;
+        border-radius: var(--bore-radius-full);
+        overflow: hidden;
+        gap: 2px;
+      }
+
+      .bore-timesplit-theory {
+        background-color: var(--bore-surface-brand);
+        height: 100%;
+      }
+
+      .bore-timesplit-practice {
+        background-color: var(--bore-surface-accent);
+        height: 100%;
+      }
+
+      /* Card Preview Summary */
+      .bore-card-preview {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-12);
+        flex: 1;
+      }
+
+      .bore-preview-item {
+        background-color: var(--bore-surface-subtle);
+        border-radius: var(--bore-radius-sm);
+        padding: var(--bore-space-12) var(--bore-space-16);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-4);
+      }
+
+      .bore-preview-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: var(--bore-text-secondary);
+      }
+
+      .bore-card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-12);
+        padding-top: var(--bore-space-16);
+        border-top: 1px solid var(--bore-border-default);
+        margin-top: auto;
+      }
+
+      /* ==========================================================================
+       PERLENGKAPAN WAJIB DI KELAS
+       ========================================================================== */
+      .bore-equip-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--bore-space-24);
+      }
+
+      @media (min-width: 900px) {
+        .bore-equip-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .bore-spec-row {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--bore-space-12);
+        padding: var(--bore-space-16) 0;
+        border-bottom: 1px solid var(--bore-border-default);
+        cursor: pointer;
+      }
+
+      .bore-spec-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .bore-checkbox {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        accent-color: var(--bore-surface-brand);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .bore-spec-content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-4);
+      }
+
+      .bore-spec-row.is-checked .bore-spec-title {
+        text-decoration: line-through;
+        opacity: 0.65;
+      }
+
+      /* Empty State */
+      .bore-empty-state {
+        display: none;
+        padding: var(--bore-space-48) var(--bore-space-24);
+        border: 1px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-md);
+        background-color: var(--bore-surface-subtle);
+        flex-direction: column;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-empty-state.is-visible {
+        display: flex;
+      }
+
+      /* ==========================================================================
+       LESSON DETAIL MODAL ("PELAJARI LEBIH LANJUT" — KEY UX UPGRADE #1)
+       ========================================================================== */
+      .bore-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background-color: rgba(0, 11, 32, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: var(--bore-space-16);
+        overflow-y: auto;
+      }
+
+      .bore-modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .bore-modal {
+        width: 100%;
+        max-width: 820px;
+        max-height: 90vh;
+        background-color: var(--bore-surface-default);
+        color: var(--bore-text-primary);
+        border: 2px solid var(--bore-border-strong);
+        border-radius: var(--bore-radius-md);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .bore-modal-header {
+        background-color: var(--bore-surface-navy);
+        color: var(--bore-text-on-navy);
+        padding: var(--bore-space-24);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--bore-space-16);
+        border-bottom: 1px solid var(--bore-border-on-navy);
+      }
+
+      .bore-modal-header-info {
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-modal-breadcrumb {
+        color: var(--bore-text-accent);
+      }
+
+      .bore-modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--bore-radius-sm);
+        border: 1px solid var(--bore-border-on-navy);
+        background-color: var(--bore-surface-navy-elevated);
+        color: var(--bore-text-on-navy);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .bore-modal-close:hover {
+        border-color: var(--bore-surface-accent);
+        color: var(--bore-text-accent);
+      }
+
+      .bore-modal-body {
+        padding: var(--bore-space-24);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-24);
+      }
+
+      .bore-modal-detail-block {
+        background-color: var(--bore-surface-subtle);
+        border: 1px solid var(--bore-border-default);
+        border-radius: var(--bore-radius-sm);
+        padding: var(--bore-space-16) var(--bore-space-24);
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-modal-block-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: var(--bore-space-8);
+        border-bottom: 1px solid var(--bore-border-default);
+      }
+
+      .bore-modal-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-modal-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-modal-bullet {
+        width: 6px;
+        height: 6px;
+        border-radius: var(--bore-radius-full);
+        background-color: var(--bore-surface-brand);
+        margin-top: 9px;
+        flex-shrink: 0;
+      }
+
+      .bore-modal-tags-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--bore-space-8);
+      }
+
+      .bore-modal-footer {
+        padding: var(--bore-space-16) var(--bore-space-24);
+        background-color: var(--bore-surface-subtle);
+        border-top: 1px solid var(--bore-border-default);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-12);
+      }
+
+      .bore-modal-nav-group {
+        display: flex;
+        align-items: center;
+        gap: var(--bore-space-8);
+      }
+
+      /* ==========================================================================
+       FOOTER & TOAST
+       ========================================================================== */
+      .bore-footer {
+        background-color: var(--bore-surface-navy);
+        color: var(--bore-text-on-navy);
+        border-top: 1px solid var(--bore-border-on-navy);
+      }
+
+      .bore-footer-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: var(--bore-space-48) var(--bore-space-24);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--bore-space-24);
+      }
+
+      @media (min-width: 900px) {
+        .bore-footer-inner {
+          padding: var(--bore-space-48);
+        }
+      }
+
+      .bore-toast {
+        position: fixed;
+        bottom: var(--bore-space-24);
+        right: var(--bore-space-24);
+        z-index: 120;
+        background-color: var(--bore-surface-ink);
+        color: var(--bore-text-on-navy);
+        border: 1px solid var(--bore-surface-accent);
+        border-radius: var(--bore-radius-sm);
+        padding: var(--bore-space-12) var(--bore-space-24);
+        display: none;
+      }
+
+      .bore-toast.is-visible {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========================================================================
+       TOP HEADER BAR (Midnight Navy)
+       ======================================================================== -->
+    <header class="bore-header">
+      <div class="bore-header-inner">
+        <!-- 3D BORE Logo Lockup (ratio 185:30) -->
+        <a href="#top" class="bore-logo-link" aria-label="3D BORE Beranda">
+          <svg
+            class="bore-logo-svg"
+            viewBox="0 0 185 30"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="3D BORE Logo"
+          >
+            <path
+              d="M15 2 L27 9 L27 21 L15 28 L3 21 L3 9 Z"
+              fill="none"
+              stroke="#DBEB42"
+              stroke-width="2.5"
+              stroke-dasharray="48 12"
+            />
+            <path d="M15 7 L21 15 L15 23 L9 15 Z" fill="#3065EF" />
+            <circle cx="15" cy="15" r="3" fill="#DBEB42" />
+            <text
+              x="38"
+              y="22.5"
+              font-family="Geom, system-ui, sans-serif"
+              font-weight="700"
+              font-size="22"
+              letter-spacing="0.06em"
+              fill="#FFFFFF"
+            >
+              3D
+              <tspan fill="#DBEB42">BORE</tspan>
+            </text>
+          </svg>
+        </a>
+
+        <div class="bore-header-path type-label">
+          <span>AKADEMI</span>
+          <span>/</span>
+          <strong>KURIKULUM FDM</strong>
+        </div>
+
+        <div class="bore-header-actions">
+          <span id="headerProgressPill" class="bore-tag bore-tag-accent">0 / 8 SESI SELESAI</span>
+          <button
+            type="button"
+            id="themeToggle"
+            class="bore-theme-toggle type-label"
+            aria-label="Ubah tema terang atau gelap"
+          >
+            <svg id="themeIconSun" class="bore-icon bore-icon-sm is-hidden" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              ></path>
+            </svg>
+            <svg id="themeIconMoon" class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel">GELAP</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+       HERO BANNER (Cobalt Brand Field + Supersonic Cones Graphic Device)
+       ======================================================================== -->
+    <section id="top" class="bore-hero">
+      <svg
+        class="bore-supersonic-cones"
+        viewBox="0 0 560 440"
+        preserveAspectRatio="xMaxYMax slice"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <polygon points="560,440 200,0 320,0" fill="#001848" />
+        <polygon points="560,440 320,0 410,0" fill="#8BA9F6" />
+        <polygon points="560,440 410,0 475,0" fill="#DBEB42" />
+        <polygon points="560,440 475,0 515,0" fill="#FFFFFF" />
+        <polygon points="560,440 515,0 560,0" fill="#FB4988" />
+        <polygon points="560,440 90,180 200,0" fill="#2753C4" />
+      </svg>
+
+      <div class="bore-hero-inner">
+        <div class="bore-hero-copy">
+          <span class="bore-hero-eyebrow type-label">KURIKULUM 3D PRINTING FDM</span>
+          <h1 class="type-h1">Dari dasar mesin hingga model siap cetak</h1>
+          <p class="type-lead">
+            Kurikulum terstruktur selama 4 minggu (8 sesi) ini dirancang untuk membimbing siswa maupun pemula
+            dari memahami cara kerja mesin cetak 3D Fused Deposition Modeling (FDM) hingga mampu merancang dan
+            mencetak model 3D fungsional yang siap cetak (print-ready).
+          </p>
+          <p class="type-body">
+            Total durasi pelatihan adalah 12 jam (2 sesi per minggu, masing-masing berdurasi 90 menit), yang
+            memadukan teori dasar dengan praktik slicing, kalibrasi, dan pemodelan CAD secara langsung.
+          </p>
+        </div>
+
+        <div class="bore-metrics-row">
+          <div class="bore-metric-pill">
+            <span class="bore-metric-val">4 Minggu</span>
+            <span class="type-label bore-metric-lbl">Program</span>
+          </div>
+          <div class="bore-metric-pill">
+            <span class="bore-metric-val">8 Sesi</span>
+            <span class="type-label bore-metric-lbl">2 / Minggu</span>
+          </div>
+          <div class="bore-metric-pill">
+            <span class="bore-metric-val">12 Jam</span>
+            <span class="type-label bore-metric-lbl">Total Durasi</span>
+          </div>
+          <div class="bore-metric-pill">
+            <span class="bore-metric-val">90 Menit</span>
+            <span class="type-label bore-metric-lbl">Per Sesi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+    <main class="bore-container">
+      <!-- ======================================================================
+         TIMELINE NAVIGATION BAR (Semua Materi + Minggu 1..4 Connected Timeline + Search)
+         ====================================================================== -->
+      <nav class="bore-timeline-nav" aria-label="Navigasi Timeline Kurikulum">
+        <div class="bore-timeline-top">
+          <button
+            type="button"
+            id="btnAllMaterials"
+            class="bore-all-btn type-label is-active"
+            data-filter="all"
+          >
+            <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Semua Materi</span>
+            <span class="bore-all-count">8 Sesi</span>
+          </button>
+
+          <div class="bore-search-wrap">
+            <svg class="bore-icon bore-icon-sm bore-search-icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="topicSearch"
+              class="bore-search-input"
+              placeholder="Cari topik, misal: overhang, PLA, G-Code, snap-fit..."
+              aria-label="Cari topik materi"
+            />
+          </div>
+        </div>
+
+        <!-- Connected Timeline: Minggu 1 — Minggu 2 — Minggu 3 — Minggu 4 -->
+        <div class="bore-timeline-track-wrap">
+          <div class="bore-timeline-list" role="tablist" aria-label="Timeline Mingguan">
+            <div class="bore-timeline-line-bg" aria-hidden="true">
+              <div id="timelineLineFill" class="bore-timeline-line-fill"></div>
+            </div>
+
+            <!-- Node 1 -->
+            <button
+              type="button"
+              class="bore-timeline-node"
+              data-filter="minggu-1"
+              data-step="1"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="bore-node-marker" data-marker="minggu-1">01</span>
+              <span class="bore-node-meta">
+                <span class="bore-node-title">Minggu 1</span>
+                <span class="bore-node-sub">Mekanika &amp; Slicing</span>
+                <span class="bore-node-status" data-week-status="minggu-1">0/2 Selesai</span>
+              </span>
+            </button>
+
+            <!-- Node 2 -->
+            <button
+              type="button"
+              class="bore-timeline-node"
+              data-filter="minggu-2"
+              data-step="2"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="bore-node-marker" data-marker="minggu-2">02</span>
+              <span class="bore-node-meta">
+                <span class="bore-node-title">Minggu 2</span>
+                <span class="bore-node-sub">DfAM &amp; Toleransi</span>
+                <span class="bore-node-status" data-week-status="minggu-2">0/2 Selesai</span>
+              </span>
+            </button>
+
+            <!-- Node 3 -->
+            <button
+              type="button"
+              class="bore-timeline-node"
+              data-filter="minggu-3"
+              data-step="3"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="bore-node-marker" data-marker="minggu-3">03</span>
+              <span class="bore-node-meta">
+                <span class="bore-node-title">Minggu 3</span>
+                <span class="bore-node-sub">CAD Parametrik</span>
+                <span class="bore-node-status" data-week-status="minggu-3">0/2 Selesai</span>
+              </span>
+            </button>
+
+            <!-- Node 4 -->
+            <button
+              type="button"
+              class="bore-timeline-node"
+              data-filter="minggu-4"
+              data-step="4"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="bore-node-marker" data-marker="minggu-4">04</span>
+              <span class="bore-node-meta">
+                <span class="bore-node-title">Minggu 4</span>
+                <span class="bore-node-sub">Proyek Akhir</span>
+                <span class="bore-node-status" data-week-status="minggu-4">0/2 Selesai</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="bore-empty-state">
+        <span class="type-label bore-eyebrow-brand">TIDAK DITEMUKAN</span>
+        <h3 class="type-h3">Tidak ada materi yang cocok dengan kata kunci tersebut.</h3>
+        <p class="type-body">
+          Coba kata kunci lain seperti "PLA", "slicing", "overhang", "CAD", "snap-fit", atau "warping".
+        </p>
+        <div>
+          <button type="button" id="clearSearchBtn" class="bore-btn bore-btn-primary">Reset pencarian</button>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+         RINGKASAN KURIKULUM (Clickable Spec Table)
+         ====================================================================== -->
+      <section id="ringkasan" class="bore-section" data-section-group="overview">
+        <div class="bore-section-heading">
+          <div>
+            <span class="type-label bore-eyebrow-brand">IKHTISAR PROGRAM</span>
+            <h2 class="type-h2">Ringkasan kurikulum</h2>
+          </div>
+          <span class="type-caption">Klik baris minggu untuk langsung membuka materinya</span>
+        </div>
+
+        <div class="bore-table-wrap">
+          <table class="bore-table">
+            <thead>
+              <tr>
+                <th class="type-label">Minggu</th>
+                <th class="type-label">Area Fokus</th>
+                <th class="type-label">Total Durasi</th>
+                <th class="type-label">Hasil Utama (Deliverable)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-row-jump="minggu-1">
+                <td class="type-body-strong">Minggu 1</td>
+                <td class="type-body">Mekanika FDM, Material &amp; Slicing</td>
+                <td class="type-caption">3 Jam (2 Sesi)</td>
+                <td class="type-body">Cetakan kalibrasi (misal: XYZ Cube atau 3DBenchy)</td>
+              </tr>
+              <tr data-row-jump="minggu-2">
+                <td class="type-body-strong">Minggu 2</td>
+                <td class="type-body">Design for Additive Manufacturing (DfAM)</td>
+                <td class="type-caption">3 Jam (2 Sesi)</td>
+                <td class="type-body">Uji coba overhang (sudut menggantung) dan toleransi</td>
+              </tr>
+              <tr data-row-jump="minggu-3">
+                <td class="type-body-strong">Minggu 3</td>
+                <td class="type-body">Pemodelan CAD Parametrik</td>
+                <td class="type-caption">3 Jam (2 Sesi)</td>
+                <td class="type-body">Bracket atau casing kustom yang fungsional</td>
+              </tr>
+              <tr data-row-jump="minggu-4">
+                <td class="type-body-strong">Minggu 4</td>
+                <td class="type-body">Optimasi Cetakan, Troubleshooting &amp; Proyek Akhir</td>
+                <td class="type-caption">3 Jam (2 Sesi)</td>
+                <td class="type-body">Proyek akhir fungsional atau rakitan multi-bagian</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         DYNAMIC WEEKS & SESSION CARDS CONTAINER (Rendered from Curriculum Data)
+         ====================================================================== -->
+      <div
+        id="curriculumContainer"
+        style="display: flex; flex-direction: column; gap: var(--bore-space-48)"
+      ></div>
+
+      <!-- ======================================================================
+         PERLENGKAPAN WAJIB DI KELAS
+         ====================================================================== -->
+      <section id="perlengkapan" class="bore-section" data-section-group="perlengkapan">
+        <div class="bore-section-heading">
+          <div>
+            <span class="type-label bore-eyebrow-brand">PERSIAPAN KELAS</span>
+            <h2 class="type-h2">Perlengkapan wajib di kelas</h2>
+          </div>
+        </div>
+
+        <div class="bore-equip-grid">
+          <!-- Software -->
+          <div class="bore-card">
+            <div class="bore-card-top">
+              <span class="bore-tag bore-tag-brand">PERANGKAT LUNAK</span>
+              <span class="type-label">SOFTWARE</span>
+            </div>
+            <h3 class="type-h3">Perangkat lunak (Software)</h3>
+            <div>
+              <label class="bore-spec-row" data-equip-row="eq-slicer">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-slicer" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">SLICER (GRATIS)</span>
+                  <span class="type-body bore-spec-title"
+                    >OrcaSlicer, PrusaSlicer, atau UltiMaker Cura (gratis).</span
+                  >
+                </div>
+              </label>
+              <label class="bore-spec-row" data-equip-row="eq-cad">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-cad" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">CAD PARAMETRIK</span>
+                  <span class="type-body bore-spec-title"
+                    >Onshape atau Autodesk Fusion (gratis dengan lisensi pendidikan).</span
+                  >
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Hardware & Consumables -->
+          <div class="bore-card">
+            <div class="bore-card-top">
+              <span class="bore-tag bore-tag-accent">PERANGKAT KERAS</span>
+              <span class="type-label">BAHAN HABIS PAKAI</span>
+            </div>
+            <h3 class="type-h3">Perangkat keras &amp; bahan habis pakai</h3>
+            <div>
+              <label class="bore-spec-row" data-equip-row="eq-pla">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-pla" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">FILAMEN PLA 1,75 MM</span>
+                  <span class="type-body bore-spec-title"
+                    >Warna terang atau matte sangat disarankan karena memperjelas garis lapisan untuk
+                    keperluan belajar.</span
+                  >
+                </div>
+              </label>
+              <label class="bore-spec-row" data-equip-row="eq-caliper">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-caliper" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">ALAT UKUR PRESISI</span>
+                  <span class="type-body bore-spec-title">Jangka sorong digital (digital caliper).</span>
+                </div>
+              </label>
+              <label class="bore-spec-row" data-equip-row="eq-cutter">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-cutter" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">POST-PROCESSING</span>
+                  <span class="type-body bore-spec-title">Tang potong rata (flush cutter).</span>
+                </div>
+              </label>
+              <label class="bore-spec-row" data-equip-row="eq-ipa">
+                <input type="checkbox" class="bore-checkbox" data-equip-check="eq-ipa" />
+                <div class="bore-spec-content">
+                  <span class="type-label bore-eyebrow-brand">PERAWATAN ALAS CETAK</span>
+                  <span class="type-body bore-spec-title"
+                    >Alkohol isopropil (90%+) untuk membersihkan alas cetak.</span
+                  >
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================================
+       FOOTER (Midnight Navy)
+       ======================================================================== -->
+    <footer class="bore-footer">
+      <div class="bore-footer-inner">
+        <div style="display: flex; flex-direction: column; gap: var(--bore-space-8)">
+          <svg
+            class="bore-logo-svg"
+            viewBox="0 0 185 30"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="3D BORE Logo"
+          >
+            <path
+              d="M15 2 L27 9 L27 21 L15 28 L3 21 L3 9 Z"
+              fill="none"
+              stroke="#DBEB42"
+              stroke-width="2.5"
+              stroke-dasharray="48 12"
+            />
+            <path d="M15 7 L21 15 L15 23 L9 15 Z" fill="#3065EF" />
+            <circle cx="15" cy="15" r="3" fill="#DBEB42" />
+            <text
+              x="38"
+              y="22.5"
+              font-family="Geom, system-ui, sans-serif"
+              font-weight="700"
+              font-size="22"
+              letter-spacing="0.06em"
+              fill="#FFFFFF"
+            >
+              3D
+              <tspan fill="#DBEB42">BORE</tspan>
+            </text>
+          </svg>
+          <p class="type-caption" style="color: var(--bore-text-on-navy-muted)">
+            Making manufacturing more open to anyone.
+          </p>
+        </div>
+
+        <button type="button" id="resetProgressBtn" class="bore-btn bore-btn-outline-light">
+          Reset progres belajar
+        </button>
+      </div>
+    </footer>
+
+    <!-- ========================================================================
+       LESSON DETAIL MODAL ("PELAJARI LEBIH LANJUT")
+       ======================================================================== -->
+    <div
+      id="lessonModalBackdrop"
+      class="bore-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="bore-modal" id="lessonModalDialog">
+        <div class="bore-modal-header">
+          <div class="bore-modal-header-info">
+            <span id="modalBreadcrumb" class="type-label bore-modal-breadcrumb">MINGGU 1 &bull; SESI 1</span>
+            <h2 id="modalTitle" class="type-h3">Judul Sesi</h2>
+            <span id="modalDuration" class="type-caption" style="color: var(--bore-text-on-navy-muted)"
+              >Perkiraan Durasi: 90 Menit</span
+            >
+          </div>
+          <button type="button" id="modalCloseBtn" class="bore-modal-close" aria-label="Tutup detail materi">
+            <svg class="bore-icon" viewBox="0 0 24 24">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="bore-modal-body">
+          <!-- Time Allocation Bar -->
+          <div class="bore-timesplit">
+            <div class="bore-timesplit-labels type-label">
+              <span id="modalTimeLeft">TEORI: 45 MENIT</span>
+              <span id="modalTimeRight">PRAKTIK: 45 MENIT</span>
+            </div>
+            <div class="bore-timesplit-bar" aria-hidden="true">
+              <div id="modalBarLeft" class="bore-timesplit-theory" style="width: 50%"></div>
+              <div id="modalBarRight" class="bore-timesplit-practice" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Part 1: Teori / Ulasan -->
+          <div class="bore-modal-detail-block">
+            <div class="bore-modal-block-head">
+              <span id="modalPart1Label" class="type-label bore-eyebrow-brand">TEORI</span>
+              <span id="modalPart1Min" class="type-label">45 MENIT</span>
+            </div>
+            <p id="modalPart1Desc" class="type-body"></p>
+            <span class="type-label" style="margin-top: var(--bore-space-4)">POIN KUNCI:</span>
+            <ul id="modalPart1Points" class="bore-modal-list type-caption"></ul>
+          </div>
+
+          <!-- Part 2: Praktik / Evaluasi -->
+          <div class="bore-modal-detail-block">
+            <div class="bore-modal-block-head">
+              <span id="modalPart2Label" class="type-label bore-eyebrow-brand">PRAKTIK</span>
+              <span id="modalPart2Min" class="type-label">45 MENIT</span>
+            </div>
+            <p id="modalPart2Desc" class="type-body"></p>
+            <span class="type-label" style="margin-top: var(--bore-space-4)">FOKUS PRAKTIK:</span>
+            <ul id="modalPart2Points" class="bore-modal-list type-caption"></ul>
+          </div>
+
+          <!-- Deliverable Callout -->
+          <div class="bore-callout">
+            <span class="type-label bore-eyebrow-brand">HASIL UTAMA (DELIVERABLE)</span>
+            <p id="modalDeliverable" class="type-body-strong"></p>
+          </div>
+
+          <!-- Tools & Software for this Session -->
+          <div style="display: flex; flex-direction: column; gap: var(--bore-space-8)">
+            <span class="type-label">PERLENGKAPAN &amp; SOFTWARE SESI INI</span>
+            <div id="modalTools" class="bore-modal-tags-wrap"></div>
+          </div>
+        </div>
+
+        <div class="bore-modal-footer">
+          <button type="button" id="modalCompleteBtn" class="bore-btn bore-btn-secondary">
+            <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+              <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+            <span id="modalCompleteText">Tandai Sesi Selesai</span>
+          </button>
+
+          <div class="bore-modal-nav-group">
+            <button type="button" id="modalPrevBtn" class="bore-btn bore-btn-outline">
+              <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7"></path>
+              </svg>
+              <span>Sesi Sebelumnya</span>
+            </button>
+            <button type="button" id="modalNextBtn" class="bore-btn bore-btn-primary">
+              <span>Sesi Berikutnya</span>
+              <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Toast Notification -->
+    <div id="boreToast" class="bore-toast type-label" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ======================================================================
+         1. COMPLETE CURRICULUM DATA (EXACT INDONESIAN CONTENT)
+         ====================================================================== */
+        const WEEKS = [
+          {
+            id: "minggu-1",
+            number: 1,
+            label: "Minggu 1",
+            duration: "3 Jam (2 Sesi)",
+            title: "Cara kerja FDM & alur kerja digital ke fisik",
+            deliverable: "Cetakan kalibrasi (misal: XYZ Cube atau 3DBenchy)",
+            sessions: [
+              {
+                id: "sesi-1",
+                num: "01",
+                title: "Anatomi printer & ilmu material filamen",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 45,
+                part1Desc:
+                  "Sistem gerak Cartesian vs. CoreXY, mekanisme ekstruder (Direct Drive vs. Bowden), anatomi hotend, serta karakteristik dan penggunaan filamen PLA, PETG, dan TPU (suhu transisi kaca, risiko melengkung/warping, dan daya rekat antar-lapisan).",
+                part1Points: [
+                  "Perbandingan sistem gerak Cartesian vs. CoreXY",
+                  "Mekanisme ekstruder Direct Drive vs. Bowden & anatomi hotend",
+                  "Karakteristik filamen PLA, PETG, dan TPU (suhu transisi kaca, warping, daya rekat lapisan)",
+                ],
+                part2Label: "Praktik",
+                part2Min: 45,
+                part2Desc:
+                  "Mengidentifikasi komponen mesin secara langsung, memasang filamen, dan menjalankan kalibrasi alas cetak (bed leveling) otomatis maupun manual untuk memastikan daya rekat lapisan pertama (first-layer adhesion).",
+                part2Points: [
+                  "Identifikasi langsung komponen mesin cetak 3D FDM",
+                  "Pemasangan dan pemuatan filamen PLA 1,75 mm",
+                  "Kalibrasi alas cetak (bed leveling) otomatis maupun manual untuk first-layer adhesion",
+                ],
+                tools: ["Filamen PLA 1,75 mm", "Alkohol Isopropil (90%+)"],
+              },
+              {
+                id: "sesi-2",
+                num: "02",
+                title: "Dasar-dasar slicing & G-Code",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 40,
+                part1Desc:
+                  "Menerjemahkan file mesh (STL/3MF) menjadi jalur gerakan mesin. Memahami parameter utama slicer: ketebalan lapisan (layer height), jumlah dinding (wall/perimeter), pola dan kepadatan isi (infill), kecepatan cetak, serta suhu nozzle dan bed.",
+                part1Points: [
+                  "Konversi file mesh (STL/3MF) menjadi G-Code",
+                  "Parameter layer height, wall/perimeter, pola & kepadatan infill",
+                  "Pengaturan kecepatan cetak serta suhu nozzle dan bed",
+                ],
+                part2Label: "Praktik",
+                part2Min: 50,
+                part2Desc:
+                  "Melakukan slicing pada model kalibrasi standar (kubus kalibrasi XYZ 20mm), memeriksa pratinjau jalur lapisan demi lapisan, dan mengeksekusi cetakan pertama.",
+                part2Points: [
+                  "Slicing kubus kalibrasi XYZ 20mm di slicer",
+                  "Inspeksi pratinjau jalur lapisan demi lapisan (layer preview)",
+                  "Eksekusi cetakan kalibrasi pertama",
+                ],
+                tools: [
+                  "OrcaSlicer / PrusaSlicer / UltiMaker Cura",
+                  "Filamen PLA 1,75 mm",
+                  "Jangka Sorong Digital",
+                ],
+              },
+            ],
+          },
+          {
+            id: "minggu-2",
+            number: 2,
+            label: "Minggu 2",
+            duration: "3 Jam (2 Sesi)",
+            title: "Design for Additive Manufacturing (DfAM)",
+            deliverable: "Uji coba overhang (sudut menggantung) dan toleransi",
+            sessions: [
+              {
+                id: "sesi-3",
+                num: "03",
+                title: "Gravitasi, overhang, dan bridging",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 35,
+                part1Desc:
+                  "Mengapa printer FDM kesulitan mencetak di ruang kosong tanpa penyangga. Aturan 45 derajat, fisika bridging (menjembatani celah), desain bentuk tetesan air (teardrop) untuk lubang horizontal, serta strategi meminimalkan support melalui orientasi objek.",
+                part1Points: [
+                  "Aturan 45 derajat dan fisika bridging pada printer FDM",
+                  "Desain lubang horizontal berbentuk tetesan air (teardrop)",
+                  "Strategi orientasi objek untuk meminimalkan material support",
+                ],
+                part2Label: "Praktik",
+                part2Min: 55,
+                part2Desc:
+                  "Menganalisis komponen dengan orientasi yang keliru di dalam slicer untuk melihat pemborosan material support dan cacat permukaan, lalu mengoptimalkan posisi cetaknya.",
+                part2Points: [
+                  "Analisis komponen berorientasi keliru di slicer",
+                  "Identifikasi pemborosan support dan potensi cacat permukaan",
+                  "Optimasi posisi cetak agar minim support dan rapi",
+                ],
+                tools: [
+                  "OrcaSlicer / PrusaSlicer / UltiMaker Cura",
+                  "Filamen PLA 1,75 mm",
+                  "Tang Potong Rata",
+                ],
+              },
+              {
+                id: "sesi-4",
+                num: "04",
+                title: "Toleransi, celah (clearance), dan kekuatan komponen",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 40,
+                part1Desc:
+                  "Sifat anisotropi (mengapa cetakan lebih lemah pada sumbu Z), rasio diameter nozzle terhadap ketebalan dinding minimum, kompensasi elephant's foot, serta merancang celah toleransi (0,2 mm – 0,4 mm) untuk komponen rakitan press-fit atau engsel bergerak.",
+                part1Points: [
+                  "Sifat anisotropi cetakan 3D pada sumbu Z",
+                  "Rasio diameter nozzle terhadap ketebalan dinding minimum & kompensasi elephant's foot",
+                  "Perancangan celah toleransi 0,2 mm – 0,4 mm untuk press-fit dan engsel bergerak",
+                ],
+                part2Label: "Praktik",
+                part2Min: 50,
+                part2Desc:
+                  "Mencetak alat ukur celah (clearance gauge) dan mengukur akurasi dimensinya menggunakan jangka sorong digital (digital caliper).",
+                part2Points: [
+                  "Mencetak model alat ukur celah (clearance gauge)",
+                  "Mengukur akurasi dimensi dengan jangka sorong digital",
+                  "Menentukan nilai toleransi ideal mesin Anda",
+                ],
+                tools: [
+                  "OrcaSlicer / PrusaSlicer / UltiMaker Cura",
+                  "Filamen PLA 1,75 mm",
+                  "Jangka Sorong Digital",
+                ],
+              },
+            ],
+          },
+          {
+            id: "minggu-3",
+            number: 3,
+            label: "Minggu 3",
+            duration: "3 Jam (2 Sesi)",
+            title: "Pemodelan CAD untuk printer FDM",
+            deliverable: "Bracket atau casing kustom yang fungsional",
+            sessions: [
+              {
+                id: "sesi-5",
+                num: "05",
+                title: "Sketsa, batasan (constraints) & ekstrusi",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 30,
+                part1Desc:
+                  "Pengenalan alur kerja CAD parametrik (Onshape, Autodesk Fusion, atau Tinkercad untuk pemula). Membuat sketsa 2D yang terkunci penuh (fully constrained), fitur dasar (extrude, revolve), serta penerapan chamfer dibanding fillet pada tepi bawah agar menempel sempurna di alas cetak.",
+                part1Points: [
+                  "Alur kerja CAD parametrik (Onshape, Autodesk Fusion, Tinkercad)",
+                  "Sketsa 2D terkunci penuh (fully constrained) serta fitur extrude & revolve",
+                  "Penerapan chamfer vs. fillet pada tepi bawah untuk daya rekat alas cetak",
+                ],
+                part2Label: "Praktik",
+                part2Min: 60,
+                part2Desc:
+                  "Membuat model organizer meja sederhana atau klip kabel dengan menerapkan chamfer 45 derajat pada bagian alasnya.",
+                part2Points: [
+                  "Membuat sketsa parametrik organizer meja atau klip kabel",
+                  "Ekstrusi geometri fungsional sesuai ukuran nyata",
+                  "Menerapkan chamfer 45 derajat pada tepi alas cetak",
+                ],
+                tools: ["Onshape / Autodesk Fusion", "Jangka Sorong Digital"],
+              },
+              {
+                id: "sesi-6",
+                num: "06",
+                title: "Geometri fungsional & pengencang (fasteners)",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 30,
+                part1Desc:
+                  "Merancang sambungan snap-fit (pengunci klik), dudukan heat-set insert (mur tanam panas), lubang sekrup countersunk, dan pin penjajar untuk komponen multi-bagian.",
+                part1Points: [
+                  "Desain sambungan snap-fit (pengunci klik)",
+                  "Dudukan heat-set insert (mur tanam panas) & lubang sekrup countersunk",
+                  "Pin penjajar untuk rakitan komponen multi-bagian",
+                ],
+                part2Label: "Praktik",
+                part2Min: 60,
+                part2Desc:
+                  "Merancang kotak pelindung (enclosure) dua bagian dengan sistem snap-fit atau mekanisme engsel yang dapat dicetak dalam satu kali jalan tanpa support.",
+                part2Points: [
+                  "Pemodelan kotak pelindung (enclosure) dua bagian",
+                  "Integrasi mekanisme snap-fit atau engsel print-in-place",
+                  "Verifikasi bebas support dan siap cetak di slicer",
+                ],
+                tools: [
+                  "Onshape / Autodesk Fusion",
+                  "OrcaSlicer / PrusaSlicer / UltiMaker Cura",
+                  "Filamen PLA 1,75 mm",
+                ],
+              },
+            ],
+          },
+          {
+            id: "minggu-4",
+            number: 4,
+            label: "Minggu 4",
+            duration: "3 Jam (2 Sesi)",
+            title: "Troubleshooting & proyek akhir (Capstone)",
+            deliverable: "Proyek akhir fungsional atau rakitan multi-bagian",
+            sessions: [
+              {
+                id: "sesi-7",
+                num: "07",
+                title: "Mendiagnosis kegagalan cetak & post-processing",
+                duration: 90,
+                isCapstone: false,
+                part1Label: "Teori",
+                part1Min: 35,
+                part1Desc:
+                  "Mengidentifikasi dan memperbaiki cacat cetak umum: warping (ujung terangkat), stringing (serabut halus), layer shifting (lapisan bergeser), under-extrusion (kurang filamen), dan garis sambungan Z-seam. Teknik melepas support dengan aman serta pengamplasan dasar.",
+                part1Points: [
+                  "Diagnosis warping, stringing, layer shifting, under-extrusion, dan Z-seam",
+                  "Solusi parameter slicer dan kalibrasi mekanis",
+                  "Teknik pelepasan support secara aman serta pengamplasan dasar",
+                ],
+                part2Label: "Praktik",
+                part2Min: 55,
+                part2Desc:
+                  'Simulasi "Detektif Cacat"—peserta memeriksa sampel cetakan yang gagal, mendiagnosis akar masalahnya, dan menyesuaikan parameter slicer atau desain CAD untuk memperbaikinya.',
+                part2Points: [
+                  'Inspeksi sampel cetakan gagal dalam simulasi "Detektif Cacat"',
+                  "Menentukan akar penyebab kegagalan cetak",
+                  "Penyesuaian parameter slicer atau revisi desain CAD",
+                ],
+                tools: [
+                  "OrcaSlicer / PrusaSlicer / UltiMaker Cura",
+                  "Tang Potong Rata",
+                  "Alkohol Isopropil (90%+)",
+                ],
+              },
+              {
+                id: "sesi-8",
+                num: "08",
+                title: "Presentasi desain & evaluasi proyek akhir",
+                duration: 90,
+                isCapstone: true,
+                part1Label: "Sesi Ulasan & Demo",
+                part1Min: 60,
+                part1Desc:
+                  "Peserta mempresentasikan objek fungsional yang dirancang dari nol untuk memecahkan masalah nyata di sekitar mereka (misalnya: dudukan alat kustom, suku cadang pengganti, atau rakitan mekanis sederhana).",
+                part1Points: [
+                  "Presentasi masalah nyata dan solusi desain 3D yang dibuat dari nol",
+                  "Demonstrasi fungsi fisik objek hasil cetak",
+                  "Penjelasan alur CAD hingga pengaturan slicer",
+                ],
+                part2Label: "Evaluasi & Umpan Balik",
+                part2Min: 30,
+                part2Desc:
+                  "Penilaian berdasarkan alasan pemilihan orientasi cetak, minimnya penggunaan support yang tidak perlu, akurasi dimensi, dan kekuatan struktural objek.",
+                part2Points: [
+                  "Evaluasi pemilihan orientasi cetak & minimnya support",
+                  "Pengukuran akurasi dimensi dan uji kekuatan struktural",
+                  "Umpan balik teknis untuk iterasi desain berikutnya",
+                ],
+                tools: ["Onshape / Autodesk Fusion", "Jangka Sorong Digital", "Filamen PLA 1,75 mm"],
+              },
+            ],
+          },
+        ];
+
+        // Flat ordered list of all 8 sessions for Modal Prev/Next navigation
+        const ALL_SESSIONS = [];
+        WEEKS.forEach((week) => {
+          week.sessions.forEach((s) => {
+            ALL_SESSIONS.push({
+              ...s,
+              weekId: week.id,
+              weekLabel: week.label,
+              weekTitle: week.title,
+              deliverable: week.deliverable,
+            });
+          });
+        });
+
+        /* ======================================================================
+         2. STATE & STORAGE
+         ====================================================================== */
+        const STORAGE_SESSIONS = "bore_fdm_sessions_v2";
+        const STORAGE_EQUIP = "bore_fdm_equip_v2";
+        const STORAGE_THEME = "bore_fdm_theme_v2";
+
+        let completedSessions = new Set();
+        let checkedEquip = new Set();
+        let activeFilter = "all";
+        let searchQuery = "";
+        let activeModalIndex = -1;
+        let toastTimer = null;
+
+        // DOM References
+        const htmlEl = document.documentElement;
+        const curriculumEl = document.getElementById("curriculumContainer");
+        const headerProgressPill = document.getElementById("headerProgressPill");
+        const themeToggle = document.getElementById("themeToggle");
+        const themeLabel = document.getElementById("themeLabel");
+        const themeIconSun = document.getElementById("themeIconSun");
+        const themeIconMoon = document.getElementById("themeIconMoon");
+        const btnAllMaterials = document.getElementById("btnAllMaterials");
+        const timelineNodes = document.querySelectorAll(".bore-timeline-node");
+        const timelineLineFill = document.getElementById("timelineLineFill");
+        const topicSearch = document.getElementById("topicSearch");
+        const emptyState = document.getElementById("emptyState");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const resetProgressBtn = document.getElementById("resetProgressBtn");
+        const boreToast = document.getElementById("boreToast");
+        const tableRows = document.querySelectorAll("[data-row-jump]");
+        const equipChecks = document.querySelectorAll("[data-equip-check]");
+
+        // Modal DOM
+        const modalBackdrop = document.getElementById("lessonModalBackdrop");
+        const modalCloseBtn = document.getElementById("modalCloseBtn");
+        const modalBreadcrumb = document.getElementById("modalBreadcrumb");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalDuration = document.getElementById("modalDuration");
+        const modalTimeLeft = document.getElementById("modalTimeLeft");
+        const modalTimeRight = document.getElementById("modalTimeRight");
+        const modalBarLeft = document.getElementById("modalBarLeft");
+        const modalBarRight = document.getElementById("modalBarRight");
+        const modalPart1Label = document.getElementById("modalPart1Label");
+        const modalPart1Min = document.getElementById("modalPart1Min");
+        const modalPart1Desc = document.getElementById("modalPart1Desc");
+        const modalPart1Points = document.getElementById("modalPart1Points");
+        const modalPart2Label = document.getElementById("modalPart2Label");
+        const modalPart2Min = document.getElementById("modalPart2Min");
+        const modalPart2Desc = document.getElementById("modalPart2Desc");
+        const modalPart2Points = document.getElementById("modalPart2Points");
+        const modalDeliverable = document.getElementById("modalDeliverable");
+        const modalTools = document.getElementById("modalTools");
+        const modalCompleteBtn = document.getElementById("modalCompleteBtn");
+        const modalCompleteText = document.getElementById("modalCompleteText");
+        const modalPrevBtn = document.getElementById("modalPrevBtn");
+        const modalNextBtn = document.getElementById("modalNextBtn");
+
+        function loadStorage() {
+          try {
+            const s = JSON.parse(localStorage.getItem(STORAGE_SESSIONS) || "[]");
+            if (Array.isArray(s)) completedSessions = new Set(s);
+            const e = JSON.parse(localStorage.getItem(STORAGE_EQUIP) || "[]");
+            if (Array.isArray(e)) checkedEquip = new Set(e);
+            const t = localStorage.getItem(STORAGE_THEME);
+            if (t === "dark" || t === "light") applyTheme(t);
+          } catch (err) {}
+        }
+
+        function saveStorage() {
+          try {
+            localStorage.setItem(STORAGE_SESSIONS, JSON.stringify(Array.from(completedSessions)));
+            localStorage.setItem(STORAGE_EQUIP, JSON.stringify(Array.from(checkedEquip)));
+          } catch (err) {}
+        }
+
+        function showToast(msg) {
+          boreToast.textContent = msg;
+          boreToast.classList.add("is-visible");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => boreToast.classList.remove("is-visible"), 2500);
+        }
+
+        /* ======================================================================
+         3. RENDER CURRICULUM SECTIONS & SESSION CARDS
+         ====================================================================== */
+        function renderCurriculum() {
+          curriculumEl.innerHTML = WEEKS.map((week) => {
+            const cardsHtml = week.sessions
+              .map((s) => {
+                const p1Pct = Math.round((s.part1Min / s.duration) * 100);
+                const p2Pct = 100 - p1Pct;
+                const tagClass = s.isCapstone ? "bore-tag-highlight" : "bore-tag-brand";
+                const tagText = s.isCapstone ? `SESI ${s.num} &bull; CAPSTONE` : `SESI ${s.num}`;
+
+                return `
+              <article id="${s.id}" class="bore-card" data-session-card="${s.id}">
+                <div class="bore-card-top">
+                  <div class="bore-card-tags">
+                    <span class="bore-tag ${tagClass}">${tagText}</span>
+                    <span class="bore-tag bore-tag-subtle">${s.duration} MENIT</span>
+                  </div>
+                  <button type="button" class="bore-complete-btn type-label" data-complete-toggle="${s.id}">
+                    <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+                      <path d="M20 6L9 17l-5-5"></path>
+                    </svg>
+                    <span>Selesai</span>
+                  </button>
+                </div>
+
+                <h3 class="type-h3">${s.title}</h3>
+
+                <div class="bore-timesplit">
+                  <div class="bore-timesplit-labels type-label">
+                    <span>${s.part1Label.toUpperCase()}: ${s.part1Min}M</span>
+                    <span>${s.part2Label.toUpperCase()}: ${s.part2Min}M</span>
+                  </div>
+                  <div class="bore-timesplit-bar" aria-hidden="true">
+                    <div class="bore-timesplit-theory" style="width: ${p1Pct}%;"></div>
+                    <div class="bore-timesplit-practice" style="width: ${p2Pct}%;"></div>
+                  </div>
+                </div>
+
+                <div class="bore-card-preview">
+                  <div class="bore-preview-item">
+                    <span class="type-label bore-eyebrow-brand">${s.part1Label} (${s.part1Min} Menit)</span>
+                    <p class="type-caption bore-preview-text">${s.part1Desc}</p>
+                  </div>
+                  <div class="bore-preview-item">
+                    <span class="type-label bore-eyebrow-brand">${s.part2Label} (${s.part2Min} Menit)</span>
+                    <p class="type-caption bore-preview-text">${s.part2Desc}</p>
+                  </div>
+                </div>
+
+                <div class="bore-card-footer">
+                  <button type="button" class="bore-btn bore-btn-primary" data-open-modal="${s.id}">
+                    <span>Pelajari Lebih Lanjut</span>
+                    <svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24">
+                      <path d="M5 12h14M13 5l7 7-7 7"></path>
+                    </svg>
+                  </button>
+                  <span class="type-caption" style="color: var(--bore-text-secondary);">Detail &amp; Poin Kunci</span>
+                </div>
+              </article>
+            `;
+              })
+              .join("");
+
+            return `
+            <section id="${week.id}" class="bore-section" data-section-group="${week.id}">
+              <div class="bore-section-heading">
+                <div>
+                  <span class="type-label bore-eyebrow-brand">${week.label.toUpperCase()} &bull; ${week.duration.toUpperCase()}</span>
+                  <h2 class="type-h2">${week.title}</h2>
+                </div>
+              </div>
+              <div class="bore-callout">
+                <span class="type-label bore-eyebrow-brand">HASIL UTAMA (DELIVERABLE)</span>
+                <p class="type-body-strong">${week.deliverable}</p>
+              </div>
+              <div class="bore-sessions-grid">
+                ${cardsHtml}
+              </div>
+            </section>
+          `;
+          }).join("");
+
+          // Bind dynamic card buttons
+          document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-open-modal");
+              const idx = ALL_SESSIONS.findIndex((s) => s.id === id);
+              if (idx !== -1) openModal(idx);
+            });
+          });
+
+          document.querySelectorAll("[data-complete-toggle]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              toggleSessionComplete(btn.getAttribute("data-complete-toggle"));
+            });
+          });
+        }
+
+        /* ======================================================================
+         4. PROGRESS & TIMELINE LINE FILL
+         ====================================================================== */
+        function toggleSessionComplete(sessionId) {
+          if (completedSessions.has(sessionId)) {
+            completedSessions.delete(sessionId);
+            showToast("Status sesi dikembalikan ke belum selesai.");
+          } else {
+            completedSessions.add(sessionId);
+            showToast("Sesi ditandai selesai.");
+          }
+          saveStorage();
+          updateProgressUI();
+          if (activeModalIndex !== -1) updateModalCompleteBtn();
+        }
+
+        function updateProgressUI() {
+          const count = completedSessions.size;
+          headerProgressPill.textContent = `${count} / 8 SESI SELESAI`;
+
+          // Update session cards
+          document.querySelectorAll("[data-complete-toggle]").forEach((btn) => {
+            const id = btn.getAttribute("data-complete-toggle");
+            const done = completedSessions.has(id);
+            btn.classList.toggle("is-done", done);
+            const card = document.querySelector(`[data-session-card="${id}"]`);
+            if (card) card.classList.toggle("is-completed", done);
+          });
+
+          // Update timeline nodes (0/2, 1/2, 2/2 & checkmark marker)
+          WEEKS.forEach((week) => {
+            const doneInWeek = week.sessions.filter((s) => completedSessions.has(s.id)).length;
+            const isWeekDone = doneInWeek === week.sessions.length;
+            const node = document.querySelector(`.bore-timeline-node[data-filter="${week.id}"]`);
+            const marker = document.querySelector(`[data-marker="${week.id}"]`);
+            const status = document.querySelector(`[data-week-status="${week.id}"]`);
+
+            if (node) node.classList.toggle("is-week-done", isWeekDone);
+            if (status) status.textContent = `${doneInWeek}/2 Selesai`;
+            if (marker) {
+              marker.innerHTML = isWeekDone
+                ? '<svg class="bore-icon bore-icon-sm" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"></path></svg>'
+                : `0${week.number}`;
+            }
+          });
+
+          updateTimelineLine();
+        }
+
+        function updateTimelineLine() {
+          let pct = 0;
+          if (activeFilter === "minggu-1") pct = 0;
+          else if (activeFilter === "minggu-2") pct = 33.33;
+          else if (activeFilter === "minggu-3") pct = 66.66;
+          else if (activeFilter === "minggu-4") pct = 100;
+          else {
+            // "Semua Materi": show overall completion percentage along timeline
+            pct = Math.round((completedSessions.size / 8) * 100);
+          }
+
+          if (window.innerWidth < 768) {
+            timelineLineFill.style.height = `${pct}%`;
+            timelineLineFill.style.width = "100%";
+          } else {
+            timelineLineFill.style.width = `${pct}%`;
+            timelineLineFill.style.height = "100%";
+          }
+        }
+
+        /* ======================================================================
+         5. FILTERING & SEARCH
+         ====================================================================== */
+        function applyFilters() {
+          const q = searchQuery.trim().toLowerCase();
+          let visibleSections = 0;
+
+          // Update nav active states
+          btnAllMaterials.classList.toggle("is-active", activeFilter === "all");
+          timelineNodes.forEach((node) => {
+            const isActive = node.getAttribute("data-filter") === activeFilter;
+            node.classList.toggle("is-active", isActive);
+            node.setAttribute("aria-selected", String(isActive));
+          });
+
+          updateTimelineLine();
+
+          const allSections = document.querySelectorAll("[data-section-group]");
+          allSections.forEach((section) => {
+            const group = section.getAttribute("data-section-group");
+            const matchesFilter =
+              activeFilter === "all" ||
+              group === activeFilter ||
+              (activeFilter !== "all" && group === "perlengkapan" && q !== "");
+
+            if (!matchesFilter) {
+              section.classList.add("is-hidden");
+              return;
+            }
+
+            if (!q) {
+              section.classList.remove("is-hidden");
+              section.querySelectorAll("[data-session-card]").forEach((c) => c.classList.remove("is-hidden"));
+              visibleSections++;
+              return;
+            }
+
+            const cards = section.querySelectorAll("[data-session-card]");
+            if (cards.length > 0) {
+              let anyVisible = false;
+              cards.forEach((card) => {
+                const match = card.textContent.toLowerCase().includes(q);
+                card.classList.toggle("is-hidden", !match);
+                if (match) anyVisible = true;
+              });
+              section.classList.toggle("is-hidden", !anyVisible);
+              if (anyVisible) visibleSections++;
+            } else {
+              const match = section.textContent.toLowerCase().includes(q);
+              section.classList.toggle("is-hidden", !match);
+              if (match) visibleSections++;
+            }
+          });
+
+          emptyState.classList.toggle("is-visible", visibleSections === 0);
+        }
+
+        /* ======================================================================
+         6. LESSON DETAIL MODAL ("PELAJARI LEBIH LANJUT")
+         ====================================================================== */
+        function openModal(index) {
+          activeModalIndex = index;
+          const s = ALL_SESSIONS[index];
+          if (!s) return;
+
+          const p1Pct = Math.round((s.part1Min / s.duration) * 100);
+          const p2Pct = 100 - p1Pct;
+
+          modalBreadcrumb.textContent = `${s.weekLabel.toUpperCase()} • SESI ${s.num}`;
+          modalTitle.textContent = s.title;
+          modalDuration.textContent = `Perkiraan Durasi: ${s.duration} Menit`;
+
+          modalTimeLeft.textContent = `${s.part1Label.toUpperCase()}: ${s.part1Min} MENIT`;
+          modalTimeRight.textContent = `${s.part2Label.toUpperCase()}: ${s.part2Min} MENIT`;
+          modalBarLeft.style.width = `${p1Pct}%`;
+          modalBarRight.style.width = `${p2Pct}%`;
+
+          modalPart1Label.textContent = s.part1Label.toUpperCase();
+          modalPart1Min.textContent = `${s.part1Min} MENIT`;
+          modalPart1Desc.textContent = s.part1Desc;
+          modalPart1Points.innerHTML = s.part1Points
+            .map((pt) => `<li><span class="bore-modal-bullet"></span><span>${pt}</span></li>`)
+            .join("");
+
+          modalPart2Label.textContent = s.part2Label.toUpperCase();
+          modalPart2Min.textContent = `${s.part2Min} MENIT`;
+          modalPart2Desc.textContent = s.part2Desc;
+          modalPart2Points.innerHTML = s.part2Points
+            .map((pt) => `<li><span class="bore-modal-bullet"></span><span>${pt}</span></li>`)
+            .join("");
+
+          modalDeliverable.textContent = s.deliverable;
+          modalTools.innerHTML = s.tools
+            .map((t) => `<span class="bore-tag bore-tag-subtle">${t}</span>`)
+            .join("");
+
+          modalPrevBtn.disabled = index === 0;
+          modalNextBtn.disabled = index === ALL_SESSIONS.length - 1;
+
+          updateModalCompleteBtn();
+
+          modalBackdrop.classList.add("is-open");
+          document.body.classList.add("modal-open");
+          modalCloseBtn.focus();
+        }
+
+        function updateModalCompleteBtn() {
+          const s = ALL_SESSIONS[activeModalIndex];
+          if (!s) return;
+          const done = completedSessions.has(s.id);
+          modalCompleteText.textContent = done ? "Sesi Selesai ✓" : "Tandai Sesi Selesai";
+        }
+
+        function closeModal() {
+          modalBackdrop.classList.remove("is-open");
+          document.body.classList.remove("modal-open");
+          activeModalIndex = -1;
+        }
+
+        modalCloseBtn.addEventListener("click", closeModal);
+        modalBackdrop.addEventListener("click", (e) => {
+          if (e.target === modalBackdrop) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modalBackdrop.classList.contains("is-open")) {
+            closeModal();
+          }
+        });
+
+        modalCompleteBtn.addEventListener("click", () => {
+          const s = ALL_SESSIONS[activeModalIndex];
+          if (s) toggleSessionComplete(s.id);
+        });
+
+        modalPrevBtn.addEventListener("click", () => {
+          if (activeModalIndex > 0) openModal(activeModalIndex - 1);
+        });
+
+        modalNextBtn.addEventListener("click", () => {
+          if (activeModalIndex < ALL_SESSIONS.length - 1) openModal(activeModalIndex + 1);
+        });
+
+        /* ======================================================================
+         7. THEME, EQUIPMENT & NAVIGATION EVENTS
+         ====================================================================== */
+        function applyTheme(theme) {
+          htmlEl.setAttribute("data-theme", theme);
+          const isDark = theme === "dark";
+          themeLabel.textContent = isDark ? "TERANG" : "GELAP";
+          themeIconSun.classList.toggle("is-hidden", !isDark);
+          themeIconMoon.classList.toggle("is-hidden", isDark);
+          try {
+            localStorage.setItem(STORAGE_THEME, theme);
+          } catch (err) {}
+        }
+
+        themeToggle.addEventListener("click", () => {
+          const current = htmlEl.getAttribute("data-theme") || "light";
+          applyTheme(current === "light" ? "dark" : "light");
+        });
+
+        btnAllMaterials.addEventListener("click", () => {
+          activeFilter = "all";
+          applyFilters();
+        });
+
+        timelineNodes.forEach((node) => {
+          node.addEventListener("click", () => {
+            activeFilter = node.getAttribute("data-filter");
+            applyFilters();
+            const target = document.getElementById(activeFilter);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        tableRows.forEach((row) => {
+          row.addEventListener("click", () => {
+            activeFilter = row.getAttribute("data-row-jump");
+            applyFilters();
+            const target = document.getElementById(activeFilter);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        topicSearch.addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          if (searchQuery.trim() !== "") activeFilter = "all";
+          applyFilters();
+        });
+
+        clearSearchBtn.addEventListener("click", () => {
+          searchQuery = "";
+          topicSearch.value = "";
+          activeFilter = "all";
+          applyFilters();
+        });
+
+        function renderEquipment() {
+          equipChecks.forEach((cb) => {
+            const id = cb.getAttribute("data-equip-check");
+            const checked = checkedEquip.has(id);
+            cb.checked = checked;
+            const row = document.querySelector(`[data-equip-row="${id}"]`);
+            if (row) row.classList.toggle("is-checked", checked);
+          });
+        }
+
+        equipChecks.forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const id = cb.getAttribute("data-equip-check");
+            if (cb.checked) checkedEquip.add(id);
+            else checkedEquip.delete(id);
+            saveStorage();
+            renderEquipment();
+          });
+        });
+
+        resetProgressBtn.addEventListener("click", () => {
+          completedSessions.clear();
+          checkedEquip.clear();
+          saveStorage();
+          updateProgressUI();
+          renderEquipment();
+          showToast("Semua progres belajar dan perlengkapan telah direset.");
+        });
+
+        window.addEventListener("resize", updateTimelineLine);
+
+        // Initialize
+        renderCurriculum();
+        loadStorage();
+        updateProgressUI();
+        renderEquipment();
+        applyFilters();
+      })();
+    </script>
+  </body>
+</html>

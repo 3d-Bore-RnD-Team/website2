@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["src/ui/tokens/tokens.ts", "e2e/**/*.ts"],
+      "ignore": [".cursor/**"]
+    },
+    "tools": {
+      "entry": ["**/*.test.ts", "config/commitlint.config.mjs"]
+    }
+  }
+}

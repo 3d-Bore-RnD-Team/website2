@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilih Material yang Tepat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geom:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-color: #E8EDF7;
+      --heading-blue: #3065EF;
+      --dark-blue: #001848;
+      --lime-green: #DBEB42;
+      --filament-accent: #FF3B8D;
+      --text-dark: #14171F;
+
+      /* Layout geometry (concentric around spool) */
+      --bar-height: 200px;
+      --bar-width: 390px;
+      --spool-size: 160px;      /* radius 80px */
+      --spool-cx: 290px;        /* centered inside right cap of dark bar */
+      --glass-left: 71px;       /* spool_cx (290) - cutout_cx (218.85) ≈ 71px */
+      --glass-width: 136px;
+      --glass-height: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-color);
+      /* Subtle tactile grain over #E8EDF7 */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      font-family: 'Geom', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .material-section {
+      width: 100%;
+      padding: 48px 0 56px;
+    }
+
+    /* Section Title */
+    .section-title {
+      margin-left: 64px;
+      margin-bottom: 36px;
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--heading-blue);
+    }
+
+    /* Main horizontal stage flush to left edge */
+    .material-stage {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      min-height: var(--bar-height);
+    }
+
+    /* =====================================================
+       LEFT: Dark Blue Glassmorphism Bar & Filament Picker
+       ===================================================== */
+    .selector-bar {
+      position: relative;
+      width: var(--bar-width);
+      height: var(--bar-height);
+      border-radius: 0 9999px 9999px 0;
+      flex-shrink: 0;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      z-index: 3;
+      box-shadow:
+        0 14px 32px rgba(0, 16, 52, 0.24),
+        0 4px 12px rgba(0, 10, 34, 0.16);
+    }
+
+    .selector-bar.is-dragging {
+      cursor: grabbing;
+    }
+
+    .selector-bar:focus-visible {
+      outline: 2px solid var(--heading-blue);
+      outline-offset: 4px;
+    }
+
+    /* Dedicated deep #001848 frosted glass background layer */
+    .selector-bar-glass-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(
+          135deg,
+          rgba(130, 175, 255, 0.06) 0%,
+          rgba(48, 101, 239, 0.05) 26%,
+          rgba(0, 24, 72, 0) 58%,
+          rgba(130, 175, 255, 0.04) 100%
+        ),
+        rgba(0, 24, 72, 0.94);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Clipped layer for unselected blurred white filament names */
+    .wheel-bg-viewport {
+      position: absolute;
+      inset: 0;
+      border-radius: 0 9999px 9999px 0;
+      overflow: hidden;
+      z-index: 1;
+      /* Soft vertical fade so names dissolve into the top & bottom glass edges */
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.52) 10%,
+        rgba(0, 0, 0, 1) 24%,
+        rgba(0, 0, 0, 1) 76%,
+        rgba(0, 0, 0, 0.52) 90%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.52) 10%,
+        rgba(0, 0, 0, 1) 24%,
+        rgba(0, 0, 0, 1) 76%,
+        rgba(0, 0, 0, 0.52) 90%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    .wheel-item-bg {
+      position: absolute;
+      top: 50%;
+      left: var(--glass-left);
+      width: 130px;
+      height: 44px;
+      margin-top: -22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      filter: blur(var(--item-blur, 2px));
+      will-change: transform, opacity, filter;
+      cursor: pointer;
+      transition: filter 0.16s ease;
+    }
+
+    .wheel-item-bg:hover {
+      filter: blur(calc(var(--item-blur, 2px) * 0.62));
+    }
+
+    /* Frosted dark-blue glass lip along top & bottom edges
+       so unselected text blurs gently as it glides out of view */
+    .bar-edge-frost {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 24, 72, 0.72) 0%,
+        rgba(0, 24, 72, 0.22) 18%,
+        rgba(0, 24, 72, 0) 34%,
+        rgba(0, 24, 72, 0) 66%,
+        rgba(0, 24, 72, 0.22) 82%,
+        rgba(0, 24, 72, 0.72) 100%
+      );
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.85) 14%,
+        rgba(0, 0, 0, 0) 35%,
+        rgba(0, 0, 0, 0) 65%,
+        rgba(0, 0, 0, 0.85) 86%,
+        rgba(0, 0, 0, 1) 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.85) 14%,
+        rgba(0, 0, 0, 0) 35%,
+        rgba(0, 0, 0, 0) 65%,
+        rgba(0, 0, 0, 0.85) 86%,
+        rgba(0, 0, 0, 1) 100%
+      );
+    }
+
+    /* Subtle glass rim bevel without washing out #001848 */
+    .bar-glass-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: 3;
+      pointer-events: none;
+      box-shadow:
+        inset 0 1px 1.5px rgba(180, 210, 255, 0.22),
+        inset -1px 0 2px rgba(180, 210, 255, 0.14),
+        inset 0 -1px 1.5px rgba(120, 165, 255, 0.14),
+        inset 0 -18px 26px rgba(0, 8, 28, 0.34);
+    }
+
+    .bar-glass-rim::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 0;
+      right: 46px;
+      height: 16px;
+      border-radius: 0 9999px 9999px 0;
+      background: linear-gradient(
+        180deg,
+        rgba(190, 218, 255, 0.06) 0%,
+        rgba(190, 218, 255, 0) 100%
+      );
+    }
+
+    /* =====================================================
+       GLASSMORPHISM CHOSEN FILAMENT PILL (Concave Right Edge)
+       ===================================================== */
+    .glass-pill-wrap {
+      position: absolute;
+      top: 50%;
+      left: var(--glass-left);
+      width: var(--glass-width);
+      height: var(--glass-height);
+      margin-top: calc(var(--glass-height) / -2);
+      z-index: 4;
+      pointer-events: none;
+      /* Drop shadow following the exact concave pill contour */
+      filter:
+        drop-shadow(0 8px 16px rgba(0, 5, 20, 0.76))
+        drop-shadow(0 2px 5px rgba(0, 0, 0, 0.52));
+    }
+
+    .glass-pill-clip {
+      position: relative;
+      width: var(--glass-width);
+      height: var(--glass-height);
+      /* Left semicircle (r=30) + right concave arc (r=90) hugging spool */
+      clip-path: path('M 30 0 L 134 0 A 90 90 0 0 0 134 60 L 30 60 A 30 30 0 0 1 30 0 Z');
+      -webkit-clip-path: path('M 30 0 L 134 0 A 90 90 0 0 0 134 60 L 30 60 A 30 30 0 0 1 30 0 Z');
+      background: linear-gradient(
+        135deg,
+        rgba(180, 212, 255, 0.12) 0%,
+        rgba(48, 101, 239, 0.14) 36%,
+        rgba(0, 24, 72, 0.72) 72%,
+        rgba(180, 212, 255, 0.08) 100%
+      );
+      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(12px) saturate(165%);
+      overflow: hidden;
+    }
+
+    /* Soft curved glass glare inside upper edge of pill */
+    .glass-pill-clip::before {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 12px;
+      right: 10px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        180deg,
+        rgba(220, 235, 255, 0.18) 0%,
+        rgba(220, 235, 255, 0.03) 65%,
+        rgba(220, 235, 255, 0) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Crisp active lime-green text revealed inside the glass window */
+    .wheel-item-active {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 130px;
+      height: 44px;
+      margin-top: -22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--lime-green);
+      text-shadow: 0 2px 10px rgba(0, 10, 36, 0.45);
+      will-change: transform, opacity;
+    }
+
+    /* Luminous glass edge stroke matching the concave pill path */
+    .glass-pill-border {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 140px;
+      height: 64px;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       FILAMENT STRAND LINE (Behind spool rim, above text)
+       ===================================================== */
+    .filament-line {
+      position: absolute;
+      top: 26px; /* Exits tangentially near upper rim of spool, above description text */
+      left: calc(var(--spool-cx) + 20px);
+      width: 240px; /* Updated dynamically during scroll (no CSS transition) */
+      height: 5px;
+      border-radius: 0 999px 999px 0;
+      background-color: var(--filament-accent);
+      z-index: 4; /* Above dark-blue bar rim (3), right underneath spool (5) */
+      pointer-events: none;
+      will-change: width;
+      box-shadow: 0 1px 5px rgba(255, 59, 141, 0.34);
+    }
+
+    /* =====================================================
+       FILAMENT SPOOL (Rotating Side View + Fallback Circle)
+       ===================================================== */
+    .spool-holder {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--spool-cx) - var(--spool-size) / 2);
+      width: var(--spool-size);
+      height: var(--spool-size);
+      margin-top: calc(var(--spool-size) / -2);
+      z-index: 5;
+      border-radius: 50%;
+      /* Dead-center symmetrical shadow so rotation always feels balanced */
+      box-shadow:
+        0 0 22px 2px rgba(0, 6, 22, 0.68),
+        0 0 8px 0 rgba(0, 6, 22, 0.50);
+    }
+
+    .spool-rotator {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spool-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 50%;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Default circle fallback when ../src/assets/filament-side-view.png is missing */
+    .spool-fallback {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      /* Centered radial shading so fallback circle rotation stays balanced */
+      background: radial-gradient(circle at 50% 50%, #2b2e34 0%, #1d1f23 64%, #131519 100%);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .spool-fallback.is-visible {
+      display: block;
+    }
+
+    /* Minimal center hub + subtle marker so circle rotation stays clearly visible */
+    .spool-fallback::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      background: #14161a;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.78);
+    }
+
+    .spool-fallback::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: var(--filament-accent);
+      box-shadow: 0 0 10px rgba(255, 59, 141, 0.55);
+    }
+
+    /* =====================================================
+       RIGHT: Active Material Short Explanation (Below line)
+       ===================================================== */
+    .description-panel {
+      flex: 1;
+      padding: 54px clamp(32px, 6vw, 88px) 0 38px;
+      max-width: 720px;
+      z-index: 2;
+    }
+
+    .description-text {
+      font-size: clamp(16px, 1.55vw, 19px);
+      font-weight: 400;
+      line-height: 1.52;
+      color: var(--text-dark);
+      min-height: 86px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .description-text.is-updating {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .interaction-hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: rgba(0, 24, 72, 0.45);
+      letter-spacing: 0.01em;
+    }
+
+    /* =====================================================
+       RESPONSIVE ADJUSTMENTS
+       ===================================================== */
+    @media (max-width: 900px) {
+      .section-title {
+        margin-left: 28px;
+        margin-bottom: 24px;
+      }
+
+      .material-stage {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .description-panel {
+        padding: 28px 28px 0;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 460px) {
+      :root {
+        --bar-width: 332px;
+        --spool-cx: 236px;
+        --glass-left: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="material-section" aria-label="Pilih material yang tepat">
+    <h2 class="section-title">Pilih material yang tepat</h2>
+
+    <div id="materialStage" class="material-stage">
+      <!-- Dark blue glassmorphism rounded picker bar -->
+      <div
+        id="selectorBar"
+        class="selector-bar"
+        tabindex="0"
+        role="listbox"
+        aria-label="Pilih jenis filamen"
+      >
+        <!-- Frosted dark-blue glass background -->
+        <div class="selector-bar-glass-bg" aria-hidden="true"></div>
+
+        <!-- Unselected blurred white filament names behind glass layers -->
+        <div id="wheelBgViewport" class="wheel-bg-viewport"></div>
+
+        <!-- Frosted glass edge lip blurring text as it scrolls out of view -->
+        <div class="bar-edge-frost" aria-hidden="true"></div>
+
+        <!-- Specular rim & glass sheen on the dark-blue placeholder -->
+        <div class="bar-glass-rim" aria-hidden="true"></div>
+
+        <!-- Concave glassmorphism box showing crisp active lime filament -->
+        <div class="glass-pill-wrap" aria-hidden="true">
+          <div id="glassPillClip" class="glass-pill-clip"></div>
+          <svg
+            class="glass-pill-border"
+            viewBox="-2 -2 140 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="glassRim" x1="0" y1="0" x2="136" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(220,235,255,0.56)" />
+                <stop offset="38%" stop-color="rgba(160,196,255,0.20)" />
+                <stop offset="72%" stop-color="rgba(160,196,255,0.14)" />
+                <stop offset="100%" stop-color="rgba(220,235,255,0.60)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 30 0 L 134 0 A 90 90 0 0 0 134 60 L 30 60 A 30 30 0 0 1 30 0 Z"
+              stroke="url(#glassRim)"
+              stroke-width="1.35"
+            />
+          </svg>
+        </div>
+
+        <!-- Pink filament strand emerging from behind the spool rim, above the text -->
+        <div id="filamentLine" class="filament-line" aria-hidden="true"></div>
+
+        <!-- Rotating Filament Spool Side View -->
+        <div class="spool-holder">
+          <div id="spoolRotator" class="spool-rotator">
+            <!-- Placeholder asset path: ../src/assets/filament-side-view.png -->
+            <img
+              id="spoolImg"
+              class="spool-image"
+              src="../src/assets/filament-side-view.png"
+              alt="Filament spool side view"
+              onerror="handleSpoolFallback()"
+            />
+            <div id="spoolFallback" class="spool-fallback" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active filament short explanation -->
+      <div class="description-panel">
+        <p id="descriptionText" class="description-text" aria-live="polite"></p>
+        <p class="interaction-hint">Scroll untuk mengganti</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Error handling: switch filament-side-view to default circle if asset cannot be read
+    function handleSpoolFallback() {
+      const img = document.getElementById('spoolImg');
+      const fallback = document.getElementById('spoolFallback');
+      if (img) img.style.display = 'none';
+      if (fallback) fallback.classList.add('is-visible');
+    }
+
+    (function initMaterialPicker() {
+      const MATERIALS = [
+        {
+          name: 'PETG',
+          description:
+            'Material kuat dan sedikit fleksibel yang tahan benturan serta kelembapan. Mudah dicetak dengan hasil rapi, cocok untuk komponen fungsional sehari-hari.'
+        },
+        {
+          name: 'TPU',
+          description:
+            'Filamen elastomer lentur menyerupai karet dengan ketahanan abrasi dan benturan tinggi. Ideal untuk pelindung, gasket, seal, atau part yang butuh kelenturan.'
+        },
+        {
+          name: 'PLA',
+          description:
+            'Bahan termoplastik paling populer untuk 3D printing FDM karena mudah dicetak pada suhu rendah, minim penyusutan (warping), dan berasal dari sumber terbarukan seperti pati jagung atau tebu.'
+        },
+        {
+          name: 'ABS',
+          description:
+            'Termoplastik rekayasa yang keras, kokoh, dan tahan suhu lebih tinggi dibanding PLA. Banyak dipakai untuk komponen mekanis, casing elektronik, dan part tahan pakai.'
+        },
+        {
+          name: 'ASA',
+          description:
+            'Alternatif unggulan dari ABS dengan ketahanan sangat baik terhadap sinar UV dan cuaca luar ruangan. Cocok untuk komponen outdoor agar tidak cepat pudar atau rapuh.'
+        }
+      ];
+
+      const COUNT = MATERIALS.length;
+
+      // Circular orbit parameters hugging the outer edge of the 80px-radius spool
+      const ARC_RADIUS = 96;        // Orbit radius outside the spool contour (px)
+      const ANGLE_STEP_DEG = 28;    // Angular spacing between filament labels (deg)
+      const ANGLE_STEP_RAD = (ANGLE_STEP_DEG * Math.PI) / 180;
+      const DRAG_STEP_PX = 46;      // Vertical drag distance per filament step
+
+      const materialStage = document.getElementById('materialStage');
+      const selectorBar = document.getElementById('selectorBar');
+      const bgViewport = document.getElementById('wheelBgViewport');
+      const glassClip = document.getElementById('glassPillClip');
+      const spoolRotator = document.getElementById('spoolRotator');
+      const filamentLine = document.getElementById('filamentLine');
+      const descriptionEl = document.getElementById('descriptionText');
+      const spoolImg = document.getElementById('spoolImg');
+
+      // Responsive min/max length bounds for the pink filament line
+      let lineMinLen = 115;
+      let lineMaxLen = 680;
+
+      function updateLineBounds() {
+        const stageWidth = materialStage.getBoundingClientRect().width;
+        const rootStyles = getComputedStyle(document.documentElement);
+        const spoolCx = parseFloat(rootStyles.getPropertyValue('--spool-cx')) || 290;
+        const lineStartX = spoolCx + 20;
+        const rightMargin = window.innerWidth <= 900 ? 24 : Math.min(88, Math.max(32, stageWidth * 0.06));
+        const available = Math.max(115, stageWidth - lineStartX - rightMargin);
+
+        lineMaxLen = Math.min(available, 820);
+        // Keeps a visible tip extending just past the dark-blue rounded rim
+        lineMinLen = Math.min(Math.max(105, lineMaxLen * 0.2), lineMaxLen * 0.55);
+      }
+
+      updateLineBounds();
+      window.addEventListener('resize', updateLineBounds);
+
+      // Double-check image load status in case error fired before script ran
+      if (spoolImg && spoolImg.complete && spoolImg.naturalWidth === 0) {
+        handleSpoolFallback();
+      }
+
+      // Build dual wheel layers (blurred white background + crisp lime glass foreground)
+      const bgItems = [];
+      const activeItems = [];
+
+      MATERIALS.forEach((mat, index) => {
+        const bgEl = document.createElement('div');
+        bgEl.className = 'wheel-item-bg';
+        bgEl.textContent = mat.name;
+        bgEl.setAttribute('role', 'option');
+        bgEl.dataset.index = index;
+        bgEl.addEventListener('click', () => {
+          if (dragMoved) return;
+          const rel = getSignedOffset(index, targetPos);
+          targetPos = Math.round(targetPos + rel);
+        });
+        bgViewport.appendChild(bgEl);
+        bgItems.push(bgEl);
+
+        const fgEl = document.createElement('div');
+        fgEl.className = 'wheel-item-active';
+        fgEl.textContent = mat.name;
+        glassClip.appendChild(fgEl);
+        activeItems.push(fgEl);
+      });
+
+      // Start with PLA (index 2) centered
+      let targetPos = 2;
+      let displayPos = 2;
+      let currentActiveIndex = -1;
+      let descTimer = null;
+
+      // Drag / touch tracking
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartY = 0;
+      let dragStartPos = 0;
+
+      // Wheel throttle accumulator (works cleanly for both mouse wheel & trackpad)
+      let wheelAccum = 0;
+      let wheelResetTimer = null;
+
+      function getWrappedIndex(pos) {
+        return ((Math.round(pos) % COUNT) + COUNT) % COUNT;
+      }
+
+      function getSignedOffset(itemIndex, pos) {
+        let rel = ((itemIndex - pos) % COUNT + COUNT) % COUNT;
+        if (rel > COUNT / 2) rel -= COUNT;
+        return rel;
+      }
+
+      // Filament length progress in [0, 1]:
+      // 0 (shortest) at first filament (PETG) -> 1 (longest) at last filament (ASA).
+      // On wrap from last back to first, snaps straight to 0 (shortest) with no slide-back transition.
+      function getFilamentProgress(pos) {
+        const modPos = ((pos % COUNT) + COUNT) % COUNT;
+        if (modPos <= COUNT - 1) {
+          return modPos / (COUNT - 1);
+        }
+        return modPos < COUNT - 0.5 ? 1 : 0;
+      }
+
+      function updateDescription(index, immediate = false) {
+        if (index === currentActiveIndex) return;
+        currentActiveIndex = index;
+
+        bgItems.forEach((el, i) => {
+          el.setAttribute('aria-selected', i === index ? 'true' : 'false');
+        });
+
+        if (immediate) {
+          descriptionEl.textContent = MATERIALS[index].description;
+          return;
+        }
+
+        clearTimeout(descTimer);
+        descriptionEl.classList.add('is-updating');
+        descTimer = setTimeout(() => {
+          descriptionEl.textContent = MATERIALS[index].description;
+          descriptionEl.classList.remove('is-updating');
+        }, 140);
+      }
+
+      function render(pos) {
+        for (let i = 0; i < COUNT; i++) {
+          const rel = getSignedOffset(i, pos);
+          const absRel = Math.abs(rel);
+
+          // Circular path following the outer curve of the spool
+          const theta = rel * ANGLE_STEP_RAD;
+          const x = ARC_RADIUS * (1 - Math.cos(theta));
+          const y = ARC_RADIUS * Math.sin(theta);
+
+          // Progressive frosted blur as text travels toward top/bottom edges
+          const blurPx = 1.4 + Math.pow(absRel, 1.55) * 0.85;
+
+          // Fade smoothly at the wrap-around seam behind the top/bottom frosted edges
+          const edgeFade = absRel > 1.95 ? Math.max(0, 1 - (absRel - 1.95) / 0.55) : 1;
+          const bgOpacity = Math.max(0.18, Math.min(0.95, 0.22 + absRel * 0.78)) * edgeFade;
+
+          bgItems[i].style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+          bgItems[i].style.opacity = bgOpacity.toFixed(3);
+          bgItems[i].style.setProperty('--item-blur', `${blurPx.toFixed(2)}px`);
+
+          // Crisp lime-green text follows the exact same arc inside the glass pill
+          const fgOpacity = Math.max(0, 1 - absRel * 0.85);
+          activeItems[i].style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+          activeItems[i].style.opacity = fgOpacity.toFixed(3);
+        }
+
+        // Rotate spool in 1:1 angular sync with the circular label path
+        const angle = pos * ANGLE_STEP_DEG;
+        spoolRotator.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+        // Update pink filament strand length (instant reset to shortest on wrap)
+        const progress = getFilamentProgress(pos);
+        const lineLength = lineMinLen + (lineMaxLen - lineMinLen) * progress;
+        filamentLine.style.width = `${lineLength.toFixed(1)}px`;
+
+        // Sync explanation text to closest centered filament
+        updateDescription(getWrappedIndex(pos));
+      }
+
+      // Smooth spring animation loop
+      function animate() {
+        const ease = isDragging ? 0.35 : 0.14;
+        const diff = targetPos - displayPos;
+
+        if (Math.abs(diff) > 0.0005) {
+          displayPos += diff * ease;
+        } else {
+          displayPos = targetPos;
+        }
+
+        render(displayPos);
+        requestAnimationFrame(animate);
+      }
+
+      // Mouse wheel / trackpad support on the selector bar
+      selectorBar.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          wheelAccum += e.deltaY;
+
+          const threshold = 42;
+          if (Math.abs(wheelAccum) >= threshold) {
+            const step = wheelAccum > 0 ? 1 : -1;
+            targetPos = Math.round(targetPos) + step;
+            wheelAccum = 0;
+          }
+
+          clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => {
+            wheelAccum = 0;
+          }, 160);
+        },
+        { passive: false }
+      );
+
+      // Pointer drag (mouse & touch)
+      selectorBar.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        dragStartY = e.clientY;
+        dragStartPos = targetPos;
+        selectorBar.classList.add('is-dragging');
+        selectorBar.setPointerCapture(e.pointerId);
+      });
+
+      selectorBar.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dy) > 5) dragMoved = true;
+        targetPos = dragStartPos - dy / DRAG_STEP_PX;
+      });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        selectorBar.classList.remove('is-dragging');
+        targetPos = Math.round(targetPos);
+        setTimeout(() => {
+          dragMoved = false;
+        }, 0);
+      }
+
+      selectorBar.addEventListener('pointerup', endDrag);
+      selectorBar.addEventListener('pointercancel', endDrag);
+
+      // Keyboard navigation when selector is focused
+      selectorBar.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          targetPos = Math.round(targetPos) + 1;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          targetPos = Math.round(targetPos) - 1;
+        }
+      });
+
+      // Initial render (PLA selected)
+      updateDescription(2, true);
+      render(displayPos);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

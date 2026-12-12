@@ -1,0 +1,6 @@
+packages:
+  - tools
+onlyBuiltDependencies:
+  - lefthook
+  - esbuild
+  - sharp
