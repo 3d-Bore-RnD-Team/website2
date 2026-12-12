@@ -86,9 +86,13 @@ it("projects only the consented allowlist and never customer name or phone", () 
   expect(published).not.toHaveProperty("phoneE164");
 });
 
-it("hides the item when consent is missing or the portfolio is unpublished", () => {
+it("hides the item when consent is missing, the portfolio is unpublished, or the order is not complete", () => {
   expect(serializePublicPortfolioItem(item, consent({ consentGranted: false }), media)).toBeNull();
   expect(serializePublicPortfolioItem({ ...item, isPublished: false }, consent({}), media)).toBeNull();
+  expect(serializePublicPortfolioItem({ ...item, orderStatus: "ANTRIAN" }, consent({}), media)).toBeNull();
+  expect(serializePublicPortfolioItem({ ...item, orderStatus: "SELESAI" }, consent({}), media)?.slug).toBe(
+    "casing-sensor",
+  );
 });
 
 it("strips photos, specs, story and attribution when those flags are off", () => {

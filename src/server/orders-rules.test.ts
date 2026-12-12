@@ -15,9 +15,12 @@ it("slugifies a public title", () => {
 });
 
 it("allows publish only for a consented completed order and hides on revoke", () => {
-  expect(publishDecision("SELESAI", true, true)).toEqual({ ok: true, isPublished: true });
-  expect(publishDecision("SELESAI", false, true)).toEqual({ ok: false });
-  expect(publishDecision("ANTRIAN", true, true)).toEqual({ ok: false });
-  expect(publishDecision("SELESAI", true, false)).toEqual({ ok: true, isPublished: false });
-  expect(publishDecision("SELESAI", false, false)).toEqual({ ok: true, isPublished: false });
+  expect(publishDecision("SELESAI", true, true, false)).toEqual({ ok: true, isPublished: true });
+  expect(publishDecision("SELESAI", false, true, false)).toEqual({ ok: false });
+  expect(publishDecision("SELESAI", false, true, true)).toEqual({ ok: true, isPublished: false });
+  expect(publishDecision("ANTRIAN", false, true, true)).toEqual({ ok: true, isPublished: false });
+  expect(publishDecision("ANTRIAN", true, true, false)).toEqual({ ok: false });
+  expect(publishDecision("ANTRIAN", true, false, false)).toEqual({ ok: true, isPublished: false });
+  expect(publishDecision("SELESAI", true, false, true)).toEqual({ ok: true, isPublished: false });
+  expect(publishDecision("SELESAI", false, false, false)).toEqual({ ok: true, isPublished: false });
 });
