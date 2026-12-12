@@ -7,7 +7,8 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noPropertyAccessFromIndexSignature": true,
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "types": ["node"]
   },
   "include": [".astro/types.d.ts", "src/**/*", "e2e/**/*"],
   "exclude": ["dist", "node_modules"]
