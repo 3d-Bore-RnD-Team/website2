@@ -104,29 +104,33 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 
 ## Dependencies
 
-| Package                              | Reason                                                         |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `astro`                              | Site framework from the TSD: static pages, server routes later |
-| `@astrojs/check`                     | `pnpm gate:types` runs `astro check`                           |
-| `@commitlint/cli`                    | Commit subject gate                                            |
-| `@eslint/js`                         | ESLint recommended rules                                       |
-| `eslint`                             | Lint gate, including comments, timers and token literals       |
-| `typescript-eslint`                  | Strict type-aware lint                                         |
-| `prettier`                           | Format check inside `pnpm gate:lint`                           |
-| `stylelint`                          | CSS token and comment gate                                     |
-| `stylelint-config-standard`          | Stylelint base rules                                           |
-| `stylelint-declaration-strict-value` | CSS properties must use tokens                                 |
-| `dependency-cruiser`                 | Import ban between features and server                         |
-| `knip`                               | Unused files and dependencies fail lint                        |
-| `vitest`                             | Unit tests and the gate self-test                              |
-| `@vitest/coverage-v8`                | Coverage threshold on `src/server`                             |
-| `@playwright/test`                   | End-to-end smoke and the CI e2e job                            |
-| `lefthook`                           | pre-commit, commit-msg and pre-push hooks                      |
-| `typescript`                         | `tsc -b tools`                                                 |
-| `yaml`                               | The structure gate counts YAML comments                        |
-| `zod`                                | The advisory review verdict schema                             |
-| `@anthropic-ai/sdk`                  | The advisory review job                                        |
-| `@types/node`                        | Types for the tools package                                    |
+| Package                              | Reason                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `astro`                              | Site framework from the TSD: static pages, server routes later            |
+| `@astrojs/vercel`                    | Vercel adapter: static marketing pages, server routes for /api and /admin |
+| `@neondatabase/serverless`           | Neon Postgres driver for serverless queries                               |
+| `drizzle-orm`                        | Typed schema and queries for the Neon database                            |
+| `drizzle-kit`                        | Generates SQL migrations from the Drizzle schema                          |
+| `@astrojs/check`                     | `pnpm gate:types` runs `astro check`                                      |
+| `@commitlint/cli`                    | Commit subject gate                                                       |
+| `@eslint/js`                         | ESLint recommended rules                                                  |
+| `eslint`                             | Lint gate, including comments, timers and token literals                  |
+| `typescript-eslint`                  | Strict type-aware lint                                                    |
+| `prettier`                           | Format check inside `pnpm gate:lint`                                      |
+| `stylelint`                          | CSS token and comment gate                                                |
+| `stylelint-config-standard`          | Stylelint base rules                                                      |
+| `stylelint-declaration-strict-value` | CSS properties must use tokens                                            |
+| `dependency-cruiser`                 | Import ban between features and server                                    |
+| `knip`                               | Unused files and dependencies fail lint                                   |
+| `vitest`                             | Unit tests and the gate self-test                                         |
+| `@vitest/coverage-v8`                | Coverage threshold on `src/server`                                        |
+| `@playwright/test`                   | End-to-end smoke and the CI e2e job                                       |
+| `lefthook`                           | pre-commit, commit-msg and pre-push hooks                                 |
+| `typescript`                         | `tsc -b tools`                                                            |
+| `yaml`                               | The structure gate counts YAML comments                                   |
+| `zod`                                | Advisory review verdicts and server input validation                      |
+| `@anthropic-ai/sdk`                  | The advisory review job                                                   |
+| `@types/node`                        | Node.js types for the tools package and the server                        |
 
 ## Documents
 

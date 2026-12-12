@@ -1,0 +1,9 @@
+import { expect, it } from "vitest";
+import { createDb } from "./client.ts";
+
+it("requires a database url and builds a client without querying", () => {
+  expect(() => createDb("")).toThrow(/DATABASE_URL/);
+  expect(() => createDb("   ")).toThrow(/DATABASE_URL/);
+  const db = createDb("postgres://user:pass@127.0.0.1:5432/db");
+  expect(db).toBeDefined();
+});
