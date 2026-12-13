@@ -82,6 +82,7 @@ export default tseslint.config(
           allowDefaultProject: ["*.config.ts"],
         },
         tsconfigRootDir: import.meta.dirname,
+        ecmaFeatures: { jsx: true },
       },
     },
     rules: {

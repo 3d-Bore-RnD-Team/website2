@@ -30,7 +30,13 @@ CI is `.github/workflows/ci.yml`. The job graph matches the kui pipeline: `insta
 - `src/features/<feature>`: one folder per user-visible feature. A feature never imports another feature.
 - `src/server`: orders, auth, pricing and tracking later. It never imports `src/features`.
 - `src/ui`: tokens and shared components. It imports neither features nor server. Both may import it.
+- `src/ui/components`: shadcn/ui primitives (React). Import from pages as Astro islands.
+- `src/ui/lib`: shared UI helpers such as `cn`.
+- `src/ui/global.css`: the single global stylesheet (Tailwind v4, theme variables, token import).
+- `components.json`: shadcn/ui config; aliases point at `src/ui/components` and `src/ui/lib`.
 - `src/pages`: Astro routes. The only place that may import both `src/features` and `src/server`.
+
+Marketing pages stay static or prerendered. React islands render as static HTML by default; add `client:*` only where interactivity is required. Keep the Vercel adapter so only `/api/**` and `/admin/**` run on the server.
 
 The import ban is mutual between `src/features` and `src/server`. `pnpm gate:lint` runs dependency-cruiser on it.
 
@@ -137,6 +143,20 @@ Empirical answers. A claim about code, behavior, a bug or a fix cites a command 
 | `@types/ws`                          | Types for the Neon pool WebSocket constructor                             |
 | `@electric-sql/pglite`               | In-process Postgres for server tests; CI has no Neon branch               |
 | `tsx`                                | Runs seed and import scripts                                              |
+| `@astrojs/react`                     | Astro React integration for shadcn/ui islands                             |
+| `react`                              | React runtime for UI primitives                                           |
+| `react-dom`                          | React DOM renderer for Astro islands                                      |
+| `@types/react`                       | TypeScript types for React                                                |
+| `@types/react-dom`                   | TypeScript types for React DOM                                            |
+| `tailwindcss`                        | Tailwind CSS v4 utility engine                                            |
+| `@tailwindcss/vite`                  | Vite plugin that loads Tailwind v4 in Astro                               |
+| `clsx`                               | Conditional className helper used by `cn`                                 |
+| `tailwind-merge`                     | Merges Tailwind classes without conflicts in `cn`                         |
+| `class-variance-authority`           | Variant API for shadcn/ui primitives                                      |
+| `radix-ui`                           | Accessible primitive roots used by shadcn/ui                              |
+| `lucide-react`                       | Icon set used by shadcn/ui components                                     |
+| `sonner`                             | Toast primitive wired as the shadcn sonner component                      |
+| `tw-animate-css`                     | Animation utilities imported by the shadcn theme CSS                      |
 
 ## Documents
 

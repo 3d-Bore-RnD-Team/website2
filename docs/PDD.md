@@ -27,7 +27,7 @@ flowchart TB
 
     subgraph Vercel["Vercel Platform (Pro Plan)"]
         CDN["Vercel Edge CDN\n(Static Assets & Prerendered HTML)"]
-        subgraph AstroApp["Hybrid Astro App (TypeScript + Tailwind)"]
+        subgraph AstroApp["Hybrid Astro App (TypeScript + Tailwind v4 + React islands / shadcn/ui)"]
             StaticPages["Static Prerendered Pages\n/, /tentang/*, /layanan, /buat"]
             PublicSSR["Public SSR & API\n/layanan/lacak, /proyek/*,\nPOST /api/track"]
             AdminSSR["Admin SSR & API (Auth Middleware)\n/admin/*, /api/admin/*"]
@@ -65,7 +65,8 @@ flowchart TB
 | **Marketing UI**          | `src/pages/`, `src/components/public/`, `src/content/`                                  | Static Indonesian pages, navigation, footer, material cards, WhatsApp CTA helpers.                                                                                                |
 | **Tracking Module**       | `src/pages/layanan/lacak.astro`, `src/pages/api/track.ts`                               | Rate-limited Order ID + phone last-4 lookup, timeline UI, strict DTO projection excluding PII & costs.                                                                            |
 | **Portfolio Module**      | `src/pages/proyek/index.astro`, `src/pages/proyek/[slug].astro`, `src/lib/portfolio.ts` | Consent-enforced query layer, field allowlist serializer, category/material filters, image gallery.                                                                               |
-| **Admin Portal UI**       | `src/pages/admin/**`, `src/components/admin/`                                           | Dashboard widgets, unified multi-stage Order Form (interactive client islands in React/Preact or vanilla TS + Astro), Recap tables, Expense drawer.                               |
+| **Admin Portal UI**       | `src/pages/admin/**`, `src/components/admin/`                                           | Dashboard widgets, unified multi-stage Order Form (interactive client islands via React + shadcn/ui + Tailwind v4 on Astro), Recap tables, Expense drawer.                        |
+| **Shared UI system**      | `src/ui/components`, `src/ui/lib`, `src/ui/global.css`, `components.json`               | shadcn/ui primitives on React islands, `cn` helper, Tailwind v4 theme variables merged with `design/tokens.json`. Marketing stays static; `client:*` only when interactive.     |
 | **Pricing Engine**        | `src/lib/pricing.ts`                                                                    | Pure, unit-tested TypeScript functions computing filament cost, operator fee, order contribution, monthly overhead, 25% store cash, and 50/50 split. Reusable by Phase 2 `/buat`. |
 | **Order Funnel Service**  | `src/lib/orders.ts`                                                                     | Atomic DB transactions for creating/updating orders, generating sequential Order IDs, enforcing status transitions, and writing `order_status_history`.                           |
 | **Auth & Session Module** | `src/lib/auth.ts`, `src/middleware.ts`                                                  | Protects `/admin/*` and `/api/admin/*`, validates `HttpOnly` session cookies, checks CSRF `Origin` headers, and handles `scrypt` verification.                                    |

@@ -18,6 +18,18 @@ const tokenProperties = [
   "border-width",
 ];
 
+const tailwindAtRules = [
+  "theme",
+  "custom-variant",
+  "apply",
+  "source",
+  "utility",
+  "plugin",
+  "variant",
+  "reference",
+  "config",
+];
+
 export default {
   extends: ["stylelint-config-standard"],
   plugins: ["stylelint-declaration-strict-value"],
@@ -25,6 +37,9 @@ export default {
   ignoreDisables: true,
   reportNeedlessDisables: true,
   rules: {
+    "at-rule-no-unknown": [true, { ignoreAtRules: tailwindAtRules }],
+    "import-notation": null,
+    "at-rule-empty-line-before": null,
     "scale-unlimited/declaration-strict-value": [
       tokenProperties,
       {
