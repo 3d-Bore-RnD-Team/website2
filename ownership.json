@@ -39,6 +39,7 @@
       "CLAUDE.md",
       "GEMINI.md",
       "astro.config.mjs",
+      "components.json",
       "design/**",
       "docs/**",
       "e2e/**",
