@@ -1,27 +1,39 @@
 {
   "claude/home": {
     "owner": "claude",
-    "paths": ["src/features/home/**"]
+    "paths": [
+      "src/features/home/**"
+    ]
   },
   "claude/learn": {
     "owner": "claude",
-    "paths": ["src/features/learn/**"]
+    "paths": [
+      "src/features/learn/**"
+    ]
   },
   "claude/materials": {
     "owner": "claude",
-    "paths": ["src/features/materials/**"]
+    "paths": [
+      "src/features/materials/**"
+    ]
   },
   "claude/portfolio": {
     "owner": "claude",
-    "paths": ["src/features/portfolio/**"]
+    "paths": [
+      "src/features/portfolio/**"
+    ]
   },
   "claude/services": {
     "owner": "claude",
-    "paths": ["src/features/services/**"]
+    "paths": [
+      "src/features/services/**"
+    ]
   },
   "claude/site": {
     "owner": "claude",
-    "paths": ["src/features/site/**"]
+    "paths": [
+      "src/features/site/**"
+    ]
   },
   "cursor/foundation": {
     "owner": "cursor",
@@ -39,6 +51,7 @@
       "CLAUDE.md",
       "GEMINI.md",
       "astro.config.mjs",
+      "components.json",
       "design/**",
       "docs/**",
       "e2e/**",
