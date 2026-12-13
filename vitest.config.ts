@@ -1,4 +1,6 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+const dbTests = ["src/server/db/*.test.ts"];
 
 export default defineConfig({
   test: {
@@ -7,7 +9,17 @@ export default defineConfig({
         test: {
           name: "server",
           include: ["src/server/**/*.test.ts"],
+          exclude: [...configDefaults.exclude, ...dbTests],
           environment: "node",
+        },
+      },
+      {
+        test: {
+          name: "server-db",
+          include: dbTests,
+          environment: "node",
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
         },
       },
       {
