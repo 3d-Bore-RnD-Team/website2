@@ -40,6 +40,7 @@ module.exports = {
           "\\.(test|e2e)\\.tsx?$",
           "^src/features/[^/]+/index\\.ts$",
           "^src/ui/tokens/",
+          "^src/ui/components/",
           "^src/pages/",
         ],
       },
