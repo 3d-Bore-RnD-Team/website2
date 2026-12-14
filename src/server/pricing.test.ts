@@ -2,11 +2,19 @@ import { expect, it } from "vitest";
 import { loadConfig } from "./config.ts";
 import {
   defaultPricingInput,
+  formatIdr,
   monthlyRecap,
   priceOrder,
   type PricingInput,
   type RecapOrderInput,
 } from "./pricing.ts";
+
+it("formats IDR with a Rp prefix and dot thousands separators", () => {
+  expect(formatIdr(0)).toBe("Rp 0");
+  expect(formatIdr(50_000)).toBe("Rp 50.000");
+  expect(formatIdr(1_250_000)).toBe("Rp 1.250.000");
+  expect(formatIdr(-10_000)).toBe("Rp -10.000");
+});
 
 const defaults = loadConfig({});
 
