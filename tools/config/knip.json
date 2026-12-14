@@ -3,6 +3,7 @@
   "workspaces": {
     ".": {
       "entry": [
+        "src/features/**/index.ts",
         "src/ui/tokens/tokens.ts",
         "src/ui/components/**/*.{ts,tsx}",
         "src/ui/lib/**/*.ts",

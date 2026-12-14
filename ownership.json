@@ -52,10 +52,12 @@
       "pnpm-lock.yaml",
       "pnpm-workspace.yaml",
       "scripts/**",
+      "src/features/quote-cta/**",
       "src/middleware.ts",
       "src/pages/**",
       "src/server/**",
       "src/ui/**",
+
       "stylelint.config.mjs",
       "tools/**",
       "tsconfig.json",
