@@ -16,7 +16,7 @@
     "gate:structure": "node tools/checks/run.ts structure",
     "gate:policy": "node tools/checks/run.ts policy",
     "gate:selftest": "node --input-type=module -e \"import { mkdirSync } from 'node:fs'; mkdirSync('reports/gates', { recursive: true })\" && vitest run --project gates --reporter default --reporter json --outputFile.json reports/selftest.json && node tools/checks/run.ts invariants-covered --results reports/selftest.json",
-    "gate:test": "vitest run --project server --project server-db --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
+    "gate:test": "vitest run --project server --project server-db --project features --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
     "gate:build": "astro build",
     "gate:e2e": "playwright install chromium && playwright test && node tools/checks/run.ts invariants-covered --results reports/e2e.json",
     "db:generate": "drizzle-kit generate --config tools/drizzle.config.ts",

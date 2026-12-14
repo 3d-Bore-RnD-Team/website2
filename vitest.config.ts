@@ -24,6 +24,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "features",
+          include: ["src/features/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
           name: "gates",
           include: ["tools/**/*.test.ts"],
           environment: "node",
