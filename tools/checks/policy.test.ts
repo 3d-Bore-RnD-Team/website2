@@ -26,7 +26,7 @@ const fixture = (): string => {
 
 const context = (directory: string, env: NodeJS.ProcessEnv): Context => ({
   root: directory,
-  env: { ...env, GATE_BASE_OWNERSHIP: join(directory, "ownership.json") },
+  env: { GATE_BASE_OWNERSHIP: join(directory, "ownership.json"), ...env },
   args: [],
 });
 
@@ -85,24 +85,27 @@ test("owned-paths follows the resolved entry", async () => {
 
 test("owned-paths prefers pull request base sha over GITHUB_BASE_REF", async () => {
   const directory = fixture();
-  const ownership = {
-    "cursor/foundation": { owner: "cursor", paths: [".cursor/**", "tools/**"] },
-  };
-  const baseOwnershipPath = join(directory, "base-ownership.json");
-  writeFileSync(baseOwnershipPath, JSON.stringify(ownership));
   writeFileSync(join(directory, "changed.txt"), ".cursor/skills/help/SKILL.md\n");
   const event = join(directory, "event.json");
-  writeFileSync(event, JSON.stringify({ pull_request: { base: { ref: "main", sha: "deadbeef" } } }));
+  writeFileSync(
+    event,
+    JSON.stringify({
+      pull_request: {
+        base: { ref: "main", sha: "4efc9ed0955a35ae665f3390e9fd7f2f258acc8d" },
+      },
+    }),
+  );
   expect(
-    await ownedPaths.run(
-      context(directory, {
+    await ownedPaths.run({
+      root: process.cwd(),
+      env: {
         GATE_BRANCH: "cursor/foundation-skills",
         GATE_CHANGED_FILES: join(directory, "changed.txt"),
-        GATE_BASE_OWNERSHIP: baseOwnershipPath,
         GATE_EVENT: event,
         GITHUB_BASE_REF: "main",
-      }),
-    ),
+      },
+      args: [],
+    }),
   ).toEqual([]);
 });
 
