@@ -61,9 +61,10 @@ const roundRatio = (numerator: number, denominator: number): number => {
 };
 
 export const formatIdr = (amountIdr: number): string => {
-  const digits = String(Math.trunc(amountIdr));
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `Rp ${grouped}`;
+  const sign = amountIdr < 0 ? "-" : "";
+  const absolute = Math.abs(Math.trunc(amountIdr));
+  const grouped = String(absolute).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${sign}Rp ${grouped}`;
 };
 
 export const defaultPricingInput = (

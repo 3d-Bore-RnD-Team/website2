@@ -13,10 +13,11 @@ const defaults = loadConfig({});
 
 const input = (overrides: Partial<PricingInput>): PricingInput => defaultPricingInput(defaults, overrides);
 
-it("formats rupiah with a Rp prefix and thousand dots", () => {
+it("formats whole rupiah with an Rp prefix and dotted thousands", () => {
   expect(formatIdr(0)).toBe("Rp 0");
   expect(formatIdr(50_000)).toBe("Rp 50.000");
   expect(formatIdr(1_250_000)).toBe("Rp 1.250.000");
+  expect(formatIdr(-10_000)).toBe("-Rp 10.000");
 });
 
 it("prices an order from actual grams when present and the estimate otherwise", () => {
