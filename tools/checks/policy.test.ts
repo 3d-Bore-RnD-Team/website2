@@ -83,29 +83,25 @@ test("owned-paths follows the resolved entry", async () => {
   ).toEqual(["src/features/learn/index.ts is outside the paths claude/home-hero owns"]);
 });
 
-test("owned-paths prefers pull request base sha over GITHUB_BASE_REF", async () => {
+test("owned-paths grants .cursor paths from base ownership", async () => {
   const directory = fixture();
-  writeFileSync(join(directory, "changed.txt"), ".cursor/skills/help/SKILL.md\n");
-  const event = join(directory, "event.json");
+  const baseOwnershipPath = join(directory, "base-ownership.json");
   writeFileSync(
-    event,
+    baseOwnershipPath,
     JSON.stringify({
-      pull_request: {
-        base: { ref: "main", sha: "4efc9ed0955a35ae665f3390e9fd7f2f258acc8d" },
-      },
+      "cursor/foundation": { owner: "cursor", paths: [".cursor/**", "tools/**"] },
     }),
   );
+  writeFileSync(join(directory, "changed.txt"), ".cursor/skills/help/SKILL.md\n");
   expect(
-    await ownedPaths.run({
-      root: process.cwd(),
-      env: {
+    await ownedPaths.run(
+      context(directory, {
         GATE_BRANCH: "cursor/foundation-skills",
         GATE_CHANGED_FILES: join(directory, "changed.txt"),
-        GATE_EVENT: event,
+        GATE_BASE_OWNERSHIP: baseOwnershipPath,
         GITHUB_BASE_REF: "main",
-      },
-      args: [],
-    }),
+      }),
+    ),
   ).toEqual([]);
 });
 
