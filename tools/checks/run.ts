@@ -21,6 +21,7 @@ import {
   depsDocumented,
   featureShape,
   featuresOwned,
+  featuresVitest,
   markdownAllowlist,
   noCommentsConfig,
   tokensFresh,
@@ -29,6 +30,7 @@ import {
 const structure: readonly Check[] = [
   featureShape,
   featuresOwned,
+  featuresVitest,
   markdownAllowlist,
   noCommentsConfig,
   agentPointers,

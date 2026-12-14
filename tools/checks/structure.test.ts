@@ -7,6 +7,7 @@ import {
   depsDocumented,
   featureShape,
   featuresOwned,
+  featuresVitest,
   markdownAllowlist,
 } from "./structure.ts";
 
@@ -36,6 +37,25 @@ test("features-owned fails when a feature folder has no ownership path", () => {
   );
   expect(featuresOwned.run({ root: directory, env: process.env, args: [] })).toEqual([
     "src/features/orphan is not covered by ownership.json; add paths including src/features/orphan/**",
+  ]);
+});
+
+test("features-vitest requires features in vitest and gate:test", () => {
+  expect(featuresVitest.run(context)).toEqual([]);
+});
+
+test("features-vitest fails when the features project is dropped", () => {
+  const directory = mkdtempSync(join(tmpdir(), "features-vitest-"));
+  directories.push(directory);
+  writeFileSync(join(directory, "vitest.config.ts"), "export default { test: { projects: [] } };\n");
+  writeFileSync(
+    join(directory, "package.json"),
+    JSON.stringify({ scripts: { "gate:test": "vitest run --project server" } }),
+  );
+  expect(featuresVitest.run({ root: directory, env: process.env, args: [] })).toEqual([
+    'vitest.config.ts must define a project with name: "features"',
+    "vitest.config.ts features project must include src/features/**/*.test.ts",
+    "package.json scripts.gate:test must run vitest with --project features",
   ]);
 });
 

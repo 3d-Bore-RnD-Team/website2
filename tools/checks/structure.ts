@@ -266,3 +266,29 @@ export const featuresOwned: Check = {
       );
   },
 };
+
+export const featuresVitest: Check = {
+  id: "features-vitest",
+  run: ({ root }) => {
+    const failures: Failures = [];
+    if (!exists(root, "vitest.config.ts")) {
+      return ["vitest.config.ts is missing"];
+    }
+    if (!exists(root, "package.json")) {
+      return ["package.json is missing"];
+    }
+    const vitest = read(root, "vitest.config.ts");
+    const gateTest = (JSON.parse(read(root, "package.json")) as { scripts?: Record<string, string> })
+      .scripts?.["gate:test"];
+    if (!/name:\s*["']features["']/.test(vitest)) {
+      failures.push('vitest.config.ts must define a project with name: "features"');
+    }
+    if (!/src\/features\/\*\*\/\*\.test\.tsx?/.test(vitest)) {
+      failures.push("vitest.config.ts features project must include src/features/**/*.test.ts");
+    }
+    if (typeof gateTest !== "string" || !/--project\s+features\b/.test(gateTest)) {
+      failures.push("package.json scripts.gate:test must run vitest with --project features");
+    }
+    return failures;
+  },
+};

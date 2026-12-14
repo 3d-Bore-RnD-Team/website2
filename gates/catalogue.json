@@ -1,6 +1,7 @@
 {
   "feature-shape": "Each feature folder has an entry and a test, and features live only under `src/features`",
   "features-owned": "Every src/features/<name> folder is covered by an ownership.json path glob",
+  "features-vitest": "gate:test runs a Vitest project named features that includes src/features tests",
   "markdown-allowlist": "New markdown is limited to the files named in `tools/checks/structure.ts`",
   "no-comments-config": "YAML, JSON and the listed dotfiles have no comments",
   "agent-pointers": "`CLAUDE.md`, `GEMINI.md`, `.claude/rules` and `.agent/rules` are symlinks",
