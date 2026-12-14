@@ -1,6 +1,9 @@
 ---
+import { quoteCtaLabel } from "../features/quote-cta";
 import { Button } from "../ui/components/button";
 import "../ui/global.css";
+
+const cta = quoteCtaLabel();
 ---
 
 <html lang="id">
@@ -10,6 +13,6 @@ import "../ui/global.css";
   </head>
   <body>
     <h1>3D Bore</h1>
-    <Button data-testid="shadcn-button">Mulai</Button>
+    <Button data-testid="shadcn-button">{cta}</Button>
   </body>
 </html>
