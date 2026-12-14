@@ -29,6 +29,13 @@ export default defineConfig({
           environment: "node",
         },
       },
+      {
+        test: {
+          name: "features",
+          include: ["src/features/**/*.test.ts"],
+          environment: "node",
+        },
+      },
     ],
     coverage: {
       provider: "v8",
