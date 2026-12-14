@@ -1,6 +1,6 @@
 import { CST, Lexer } from "yaml";
 import { generateAt, tokensCssPath, tokensTsPath } from "../tokens/generate.ts";
-import { exists, isSymlinkTo, read, section, tableRows, walk, type Check, type Failures } from "./context.ts";
+import { exists, isSymlinkTo, read, walk, type Check, type Failures } from "./context.ts";
 
 export const featureShape: Check = {
   id: "feature-shape",
@@ -11,21 +11,29 @@ export const featureShape: Check = {
     for (const feature of features) {
       const own = files.filter((file) => file.startsWith(`src/features/${feature}/`));
       if (!own.includes(`src/features/${feature}/index.ts`)) {
-        failures.push(`features/${feature} has no index.ts`);
+        failures.push(
+          `features/${feature} has no index.ts; add src/features/${feature}/index.ts as the feature entry`,
+        );
       }
       if (!own.some((file) => file.endsWith(".test.ts") || file.endsWith(".test.tsx"))) {
-        failures.push(`features/${feature} has no test file`);
+        failures.push(
+          `features/${feature} has no test file; add src/features/${feature}/*.test.ts or *.test.tsx`,
+        );
       }
       for (const file of own) {
         const depth = file.split("/").length;
         if (depth > 4 && file.endsWith("/index.ts")) {
-          failures.push(`${file} makes a nested feature folder`);
+          failures.push(
+            `${file} makes a nested feature folder; keep one folder per feature under src/features/<name>/`,
+          );
         }
       }
     }
     for (const file of walk(root, "src")) {
       if (/(^|\/)features\//.test(file) && !file.startsWith("src/features/")) {
-        failures.push(`${file} is in a features folder outside src/features`);
+        failures.push(
+          `${file} is in a features folder outside src/features; move it under src/features/<name>/`,
+        );
       }
     }
     return failures;
@@ -131,30 +139,43 @@ const workspaceManifests = ["package.json", "tools/package.json"];
 
 const dependencyFields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
-const documentedDependencies = (root: string): Set<string> => {
-  const rows = tableRows(section(read(root, "AGENTS.md"), /^## Dependencies/));
-  return new Set(
-    rows.flatMap((row) =>
-      (row[0] ?? "")
-        .split(",")
-        .map((name) => name.replace(/`/g, "").trim())
-        .filter((name) => name !== ""),
-    ),
-  );
+const dependencyReasonsPath = "gates/dependency-reasons.json";
+const cataloguePath = "gates/catalogue.json";
+const agentsMdMaxBytes = 4096;
+
+const reasonMap = (root: string): Record<string, unknown> => {
+  if (!exists(root, dependencyReasonsPath)) return {};
+  const parsed = JSON.parse(read(root, dependencyReasonsPath)) as unknown;
+  return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+    ? (parsed as Record<string, unknown>)
+    : {};
 };
 
 export const depsDocumented: Check = {
   id: "deps-documented",
   run: ({ root }) => {
-    const documented = documentedDependencies(root);
+    if (!exists(root, dependencyReasonsPath)) {
+      return [`${dependencyReasonsPath} is missing; add package→reason entries there`];
+    }
+    const documented = reasonMap(root);
     const failures: Failures = [];
+    if (Object.keys(documented).length === 0) {
+      failures.push(`${dependencyReasonsPath} must be a non-empty JSON object of package→reason`);
+    }
+    for (const [name, reason] of Object.entries(documented)) {
+      if (typeof reason !== "string" || reason.trim() === "") {
+        failures.push(`${dependencyReasonsPath} ${name} needs a non-empty string reason`);
+      }
+    }
     for (const manifest of workspaceManifests.filter((path) => exists(root, path))) {
       const json = JSON.parse(read(root, manifest)) as Record<string, Record<string, string> | undefined>;
       for (const field of dependencyFields) {
         for (const [name, version] of Object.entries(json[field] ?? {})) {
           if (version.startsWith("workspace:")) continue;
-          if (!documented.has(name)) {
-            failures.push(`${manifest} ${field} ${name} has no reason in AGENTS.md Dependencies`);
+          if (!(name in documented)) {
+            failures.push(
+              `${manifest} ${field} ${name} has no reason; add "${name}": "<why>" to ${dependencyReasonsPath}`,
+            );
           }
         }
       }
@@ -164,8 +185,10 @@ export const depsDocumented: Check = {
 };
 
 const catalogueIds = (root: string): Set<string> => {
-  const rows = tableRows(section(read(root, "AGENTS.md"), /^## Gate catalogue/));
-  return new Set(rows.map((row) => (row[0] ?? "").replace(/`/g, "").trim()).filter((id) => id !== ""));
+  if (!exists(root, cataloguePath)) return new Set();
+  const parsed = JSON.parse(read(root, cataloguePath)) as unknown;
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return new Set();
+  return new Set(Object.keys(parsed));
 };
 
 interface Correction {
@@ -176,7 +199,13 @@ interface Correction {
 export const correctionsGated: Check = {
   id: "corrections-gated",
   run: ({ root }) => {
+    if (!exists(root, cataloguePath)) {
+      return [`${cataloguePath} is missing; list every gate id as a key`];
+    }
     const ids = catalogueIds(root);
+    if (ids.size === 0) {
+      return [`${cataloguePath} must be a non-empty JSON object of gate-id→description`];
+    }
     const parsed = JSON.parse(read(root, "gates/corrections.json")) as unknown;
     if (!Array.isArray(parsed)) return ["gates/corrections.json must be an array"];
     return (parsed as Correction[]).flatMap((entry, index) => {
@@ -186,9 +215,44 @@ export const correctionsGated: Check = {
           : [`entry ${String(index)} has "gate": null without a reason`];
       }
       if (typeof entry.gate !== "string" || !ids.has(entry.gate)) {
-        return [`entry ${String(index)} names unknown gate ${JSON.stringify(entry.gate)}`];
+        return [
+          `entry ${String(index)} names unknown gate ${JSON.stringify(entry.gate)}; add it to ${cataloguePath} or fix the id`,
+        ];
       }
       return [];
     });
+  },
+};
+
+const bannedAgentsHeadings = [/^## Dependencies\b/m, /^## Gate catalogue\b/m, /^## Rules map\b/m];
+
+export const agentsMachineSources: Check = {
+  id: "agents-machine-sources",
+  run: ({ root }) => {
+    const failures: Failures = [];
+    if (!exists(root, "AGENTS.md")) {
+      return ["AGENTS.md is missing"];
+    }
+    const agents = read(root, "AGENTS.md");
+    const bytes = Buffer.byteLength(agents, "utf8");
+    if (bytes > agentsMdMaxBytes) {
+      failures.push(
+        `AGENTS.md is ${String(bytes)} bytes; keep it ≤ ${String(agentsMdMaxBytes)} and put enforceable lists in gates/*.json`,
+      );
+    }
+    for (const heading of bannedAgentsHeadings) {
+      if (heading.test(agents)) {
+        failures.push(
+          `AGENTS.md still has ${heading.source}; move that list to ${dependencyReasonsPath} or ${cataloguePath} and delete the prose`,
+        );
+      }
+    }
+    if (!exists(root, dependencyReasonsPath)) {
+      failures.push(`missing ${dependencyReasonsPath}`);
+    }
+    if (!exists(root, cataloguePath)) {
+      failures.push(`missing ${cataloguePath}`);
+    }
+    return failures;
   },
 };

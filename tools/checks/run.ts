@@ -16,6 +16,7 @@ import {
 } from "./policy.ts";
 import {
   agentPointers,
+  agentsMachineSources,
   correctionsGated,
   depsDocumented,
   featureShape,
@@ -32,6 +33,7 @@ const structure: readonly Check[] = [
   tokensFresh,
   depsDocumented,
   correctionsGated,
+  agentsMachineSources,
   invariantsCovered,
   invariantKind,
 ];

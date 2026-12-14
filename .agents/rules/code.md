@@ -1,1 +1,1 @@
-The source for code rules is AGENTS.md. A rule that no gate covers is marked `prose only` in the rules map there.
+Hard coding rules are enforced by `pnpm gate`. Fix from the failure message. Judgment and phase rules live in `AGENTS.md`.
