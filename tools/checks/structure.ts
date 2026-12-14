@@ -1,6 +1,6 @@
 import { CST, Lexer } from "yaml";
 import { generateAt, tokensCssPath, tokensTsPath } from "../tokens/generate.ts";
-import { exists, isSymlinkTo, read, walk, type Check, type Failures } from "./context.ts";
+import { exists, isSymlinkTo, matchesAny, read, walk, type Check, type Failures } from "./context.ts";
 
 export const featureShape: Check = {
   id: "feature-shape",
@@ -239,5 +239,30 @@ export const agentsMachineSources: Check = {
       failures.push(`missing ${cataloguePath}; list every gate id as a key for corrections-gated`);
     }
     return failures;
+  },
+};
+
+type OwnershipFile = Readonly<Record<string, { readonly paths?: readonly string[] }>>;
+
+export const featuresOwned: Check = {
+  id: "features-owned",
+  run: ({ root }) => {
+    if (!exists(root, "ownership.json")) {
+      return ["ownership.json is missing; every src/features/<name> folder needs a covering path"];
+    }
+    const ownership = JSON.parse(read(root, "ownership.json")) as OwnershipFile;
+    const globs = Object.values(ownership).flatMap((entry) => entry.paths ?? []);
+    const features = new Set(
+      walk(root, "src/features")
+        .map((file) => file.split("/")[2])
+        .filter((name): name is string => name !== undefined),
+    );
+    return [...features]
+      .sort((a, b) => a.localeCompare(b))
+      .filter((feature) => !matchesAny(`src/features/${feature}/index.ts`, globs))
+      .map(
+        (feature) =>
+          `src/features/${feature} is not covered by ownership.json; add paths including src/features/${feature}/**`,
+      );
   },
 };
