@@ -1,4 +1,5 @@
 ---
+import { quoteCtaLabel } from "../features/quote-cta";
 import { Button } from "../ui/components/button";
 import "../ui/global.css";
 ---
@@ -11,5 +12,6 @@ import "../ui/global.css";
   <body>
     <h1>3D Bore</h1>
     <Button data-testid="shadcn-button">Mulai</Button>
+    <a data-testid="quote-cta" href="#">{quoteCtaLabel()}</a>
   </body>
 </html>
