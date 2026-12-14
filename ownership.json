@@ -53,6 +53,7 @@
       "pnpm-workspace.yaml",
       "scripts/**",
       "src/middleware.ts",
+      "src/features/quote-cta/**",
       "src/pages/**",
       "src/server/**",
       "src/ui/**",
