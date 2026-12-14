@@ -1,1 +1,1 @@
-The source for branches, ownership, commits and pull requests is AGENTS.md. This file exists so the verification job and other agents can load the rule directory. Do not add a rule here that AGENTS.md does not already state.
+See AGENTS.md.

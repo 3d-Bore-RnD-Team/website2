@@ -26,7 +26,7 @@ const fixture = (): string => {
 
 const context = (directory: string, env: NodeJS.ProcessEnv): Context => ({
   root: directory,
-  env: { ...env, GATE_BASE_OWNERSHIP: join(directory, "ownership.json") },
+  env: { GATE_BASE_OWNERSHIP: join(directory, "ownership.json"), ...env },
   args: [],
 });
 
@@ -81,6 +81,28 @@ test("owned-paths follows the resolved entry", async () => {
       context(outside, { GATE_BRANCH: "claude/home-hero", GATE_CHANGED_FILES: join(outside, "changed.txt") }),
     ),
   ).toEqual(["src/features/learn/index.ts is outside the paths claude/home-hero owns"]);
+});
+
+test("owned-paths grants .cursor paths from base ownership", async () => {
+  const directory = fixture();
+  const baseOwnershipPath = join(directory, "base-ownership.json");
+  writeFileSync(
+    baseOwnershipPath,
+    JSON.stringify({
+      "cursor/foundation": { owner: "cursor", paths: [".cursor/**", "tools/**"] },
+    }),
+  );
+  writeFileSync(join(directory, "changed.txt"), ".cursor/skills/help/SKILL.md\n");
+  expect(
+    await ownedPaths.run(
+      context(directory, {
+        GATE_BRANCH: "cursor/foundation-skills",
+        GATE_CHANGED_FILES: join(directory, "changed.txt"),
+        GATE_BASE_OWNERSHIP: baseOwnershipPath,
+        GITHUB_BASE_REF: "main",
+      }),
+    ),
+  ).toEqual([]);
 });
 
 test("owned-paths does not grant paths when the topic is ambiguous", async () => {
