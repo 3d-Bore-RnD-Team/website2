@@ -15,6 +15,6 @@ test("deps-documented reads gates/dependency-reasons.json", () => {
   expect(depsDocumented.run(context)).toEqual([]);
 });
 
-test("agents-machine-sources keeps AGENTS.md lean", () => {
+test("agents-machine-sources requires gates json sources", () => {
   expect(agentsMachineSources.run(context)).toEqual([]);
 });

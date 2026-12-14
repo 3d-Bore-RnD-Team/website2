@@ -6,7 +6,7 @@
   "tokens-fresh": "Generated token files match `design/tokens.json`",
   "deps-documented": "Every dependency has a non-empty reason in gates/dependency-reasons.json",
   "corrections-gated": "gates/corrections.json names a gate id from gates/catalogue.json, or gives a reason",
-  "agents-machine-sources": "AGENTS.md stays small, omits Dependencies/Gate catalogue/Rules map, and gates/*.json machine sources exist",
+  "agents-machine-sources": "gates/dependency-reasons.json and gates/catalogue.json exist so deps and corrections do not parse AGENTS.md tables",
   "invariants-covered": "Invariants declared in `docs/PDD.md` or `docs/SDD.md` section `7a` have passing tests",
   "invariant-kind": "Each declared invariant has a test of the declared kind",
   "branch-name": "The branch looks like `<owner>/<topic>` and resolves to one `ownership.json` entry",
