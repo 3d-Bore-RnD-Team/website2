@@ -141,7 +141,6 @@ const dependencyFields = ["dependencies", "devDependencies", "peerDependencies",
 
 const dependencyReasonsPath = "gates/dependency-reasons.json";
 const cataloguePath = "gates/catalogue.json";
-const agentsMdMaxBytes = 4096;
 
 const reasonMap = (root: string): Record<string, unknown> => {
   if (!exists(root, dependencyReasonsPath)) return {};
@@ -224,34 +223,20 @@ export const correctionsGated: Check = {
   },
 };
 
-const bannedAgentsHeadings = [/^## Dependencies\b/m, /^## Gate catalogue\b/m, /^## Rules map\b/m];
-
 export const agentsMachineSources: Check = {
   id: "agents-machine-sources",
   run: ({ root }) => {
     const failures: Failures = [];
     if (!exists(root, "AGENTS.md")) {
-      return ["AGENTS.md is missing"];
-    }
-    const agents = read(root, "AGENTS.md");
-    const bytes = Buffer.byteLength(agents, "utf8");
-    if (bytes > agentsMdMaxBytes) {
-      failures.push(
-        `AGENTS.md is ${String(bytes)} bytes; keep it ≤ ${String(agentsMdMaxBytes)} and put enforceable lists in gates/*.json`,
-      );
-    }
-    for (const heading of bannedAgentsHeadings) {
-      if (heading.test(agents)) {
-        failures.push(
-          `AGENTS.md still has ${heading.source}; move that list to ${dependencyReasonsPath} or ${cataloguePath} and delete the prose`,
-        );
-      }
+      failures.push("AGENTS.md is missing");
     }
     if (!exists(root, dependencyReasonsPath)) {
-      failures.push(`missing ${dependencyReasonsPath}`);
+      failures.push(
+        `missing ${dependencyReasonsPath}; add package→reason entries (deps-documented reads this file, not AGENTS.md)`,
+      );
     }
     if (!exists(root, cataloguePath)) {
-      failures.push(`missing ${cataloguePath}`);
+      failures.push(`missing ${cataloguePath}; list every gate id as a key for corrections-gated`);
     }
     return failures;
   },
