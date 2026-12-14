@@ -29,6 +29,7 @@
       ".agent/**",
       ".agents/**",
       ".claude/**",
+      ".cursor/**",
       ".github/**",
       ".gitignore",
       ".node-version",
