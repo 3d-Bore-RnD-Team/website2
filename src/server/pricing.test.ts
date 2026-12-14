@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { loadConfig } from "./config.ts";
 import {
   defaultPricingInput,
+  formatIdr,
   monthlyRecap,
   priceOrder,
   type PricingInput,
@@ -11,6 +12,14 @@ import {
 const defaults = loadConfig({});
 
 const input = (overrides: Partial<PricingInput>): PricingInput => defaultPricingInput(defaults, overrides);
+
+it("formats whole rupiah with a Rp prefix and dotted thousands", () => {
+  expect(formatIdr(0)).toBe("Rp 0");
+  expect(formatIdr(50_000)).toBe("Rp 50.000");
+  expect(formatIdr(1_250_000)).toBe("Rp 1.250.000");
+  expect(formatIdr(-10_000)).toBe("Rp -10.000");
+  expect(formatIdr(99.9)).toBe("Rp 99");
+});
 
 it("prices an order from actual grams when present and the estimate otherwise", () => {
   const estimated = priceOrder(
