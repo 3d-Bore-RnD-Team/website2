@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { featureShape, markdownAllowlist } from "./structure.ts";
+import { agentsMachineSources, depsDocumented, featureShape, markdownAllowlist } from "./structure.ts";
 
 const context = { root: process.cwd(), env: process.env, args: [] };
 
@@ -9,4 +9,12 @@ test("feature-shape passes on this repository", () => {
 
 test("markdown-allowlist passes on this repository", () => {
   expect(markdownAllowlist.run(context)).toEqual([]);
+});
+
+test("deps-documented reads gates/dependency-reasons.json", () => {
+  expect(depsDocumented.run(context)).toEqual([]);
+});
+
+test("agents-machine-sources keeps AGENTS.md lean", () => {
+  expect(agentsMachineSources.run(context)).toEqual([]);
 });

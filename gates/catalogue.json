@@ -1,0 +1,21 @@
+{
+  "feature-shape": "Each feature folder has an entry and a test, and features live only under `src/features`",
+  "markdown-allowlist": "New markdown is limited to the files named in `tools/checks/structure.ts`",
+  "no-comments-config": "YAML, JSON and the listed dotfiles have no comments",
+  "agent-pointers": "`CLAUDE.md`, `GEMINI.md`, `.claude/rules` and `.agent/rules` are symlinks",
+  "tokens-fresh": "Generated token files match `design/tokens.json`",
+  "deps-documented": "Every dependency has a non-empty reason in gates/dependency-reasons.json",
+  "corrections-gated": "gates/corrections.json names a gate id from gates/catalogue.json, or gives a reason",
+  "agents-machine-sources": "AGENTS.md stays small, omits Dependencies/Gate catalogue/Rules map, and gates/*.json machine sources exist",
+  "invariants-covered": "Invariants declared in `docs/PDD.md` or `docs/SDD.md` section `7a` have passing tests",
+  "invariant-kind": "Each declared invariant has a test of the declared kind",
+  "branch-name": "The branch looks like `<owner>/<topic>` and resolves to one `ownership.json` entry",
+  "owned-paths": "The diff stays inside the paths of the ownership entry that branch resolves to",
+  "ownership-disjoint": "Ownership path globs do not overlap",
+  "one-pr-per-branch": "A branch has one open pull request",
+  "commit-msg": "Commit subjects pass commitlint and have no body",
+  "pr-title": "The pull request title is a non-empty line of at most 256 characters",
+  "pr-body": "The description has Gates passed and Invariants verified, and does not cite diff size",
+  "ruleset-present": "When a ruleset named `main` is active, it matches `.github/rulesets/main.json`",
+  "not-main": "Commits are not made on `main`"
+}

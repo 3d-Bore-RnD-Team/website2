@@ -1,1 +1,1 @@
-The source for branches, ownership, commits and pull requests is AGENTS.md. This file exists so the verification job and other agents can load the rule directory. Do not add a rule here that AGENTS.md does not already state.
+Branch, ownership and PR rules are enforced by `pnpm gate:policy` and summarized in `AGENTS.md` Multi-agent.
