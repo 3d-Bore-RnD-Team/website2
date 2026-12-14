@@ -60,6 +60,15 @@ const roundRatio = (numerator: number, denominator: number): number => {
   return quotient;
 };
 
+export const formatIdr = (amountIdr: number): string => {
+  const whole = Math.trunc(amountIdr);
+  const sign = whole < 0 ? "-" : "";
+  const grouped = Math.abs(whole)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `Rp ${sign}${grouped}`;
+};
+
 export const defaultPricingInput = (
   config: ServerConfig,
   overrides: Partial<PricingInput> = {},
