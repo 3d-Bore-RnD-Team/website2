@@ -1,3 +1,4 @@
+import { formatIdr } from "./pricing.ts";
 import { statusLabel, type OrderStatus } from "./status.ts";
 
 interface TrackingHistoryInput {
@@ -32,7 +33,7 @@ export interface TrackingResponse {
   readonly deadlineAt: string | null;
   readonly materialName: string | null;
   readonly quantity: number;
-  readonly agreedPriceIdr?: number;
+  readonly agreedPriceIdr?: string;
   readonly history: readonly TrackingHistoryItem[];
 }
 
@@ -54,7 +55,7 @@ export const projectTracking = (order: TrackingOrderInput, showPrice: boolean): 
     history,
   };
   if (!showPrice) return base;
-  return { ...base, agreedPriceIdr: order.agreedPriceIdr };
+  return { ...base, agreedPriceIdr: formatIdr(order.agreedPriceIdr) };
 };
 
 export const revealTracking = (
