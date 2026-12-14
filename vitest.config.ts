@@ -7,6 +7,14 @@ export default defineConfig({
     projects: [
       {
         test: {
+          name: "features",
+          include: ["src/features/**/*.test.ts"],
+          exclude: [...configDefaults.exclude],
+          environment: "node",
+        },
+      },
+      {
+        test: {
           name: "server",
           include: ["src/server/**/*.test.ts"],
           exclude: [...configDefaults.exclude, ...dbTests],
