@@ -22,6 +22,10 @@ interface PullRequestEvent {
     readonly title?: string;
     readonly body?: string | null;
     readonly number?: number;
+    readonly base?: {
+      readonly ref?: string;
+      readonly sha?: string;
+    };
   };
 }
 
@@ -33,12 +37,26 @@ const baseRef = ({ env }: Context): string => env["GATE_BASE_REF"] ?? env["GITHU
 const branch = ({ env, root }: Context): string =>
   env["GATE_BRANCH"] ?? env["GITHUB_HEAD_REF"] ?? git(root, ["rev-parse", "--abbrev-ref", "HEAD"]).trim();
 
+const pullRequest = ({ env }: Context): PullRequestEvent["pull_request"] => {
+  const path = env["GATE_EVENT"] ?? env["GITHUB_EVENT_PATH"];
+  if (path === undefined) return undefined;
+  return (JSON.parse(readFileSync(path, "utf8")) as PullRequestEvent).pull_request;
+};
+
+const baseCommit = (context: Context): string => {
+  const fromEnv = context.env["GATE_BASE_SHA"];
+  if (fromEnv !== undefined && fromEnv !== "") return fromEnv;
+  const sha = pullRequest(context)?.base?.sha;
+  if (sha !== undefined && sha !== "") return sha;
+  return `origin/${baseRef(context)}`;
+};
+
 const baseOwnership = (context: Context): Ownership | null => {
   const path = context.env["GATE_BASE_OWNERSHIP"];
   if (path === "absent") return null;
   if (path !== undefined) return JSON.parse(readFileSync(path, "utf8")) as Ownership;
   try {
-    return JSON.parse(git(context.root, ["show", `origin/${baseRef(context)}:ownership.json`])) as Ownership;
+    return JSON.parse(git(context.root, ["show", `${baseCommit(context)}:ownership.json`])) as Ownership;
   } catch {
     return null;
   }
@@ -52,17 +70,11 @@ export const changedFiles = (context: Context): string[] => {
   const raw =
     path !== undefined
       ? readFileSync(path, "utf8")
-      : git(context.root, ["diff", "--name-only", `origin/${baseRef(context)}...HEAD`]);
+      : git(context.root, ["diff", "--name-only", `${baseCommit(context)}...HEAD`]);
   return raw
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
-};
-
-const pullRequest = ({ env }: Context): PullRequestEvent["pull_request"] => {
-  const path = env["GATE_EVENT"] ?? env["GITHUB_EVENT_PATH"];
-  if (path === undefined) return undefined;
-  return (JSON.parse(readFileSync(path, "utf8")) as PullRequestEvent).pull_request;
 };
 
 const commitlint = (root: string, message: string): { ok: boolean; output: string } => {

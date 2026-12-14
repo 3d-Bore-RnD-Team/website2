@@ -83,6 +83,29 @@ test("owned-paths follows the resolved entry", async () => {
   ).toEqual(["src/features/learn/index.ts is outside the paths claude/home-hero owns"]);
 });
 
+test("owned-paths prefers pull request base sha over GITHUB_BASE_REF", async () => {
+  const directory = fixture();
+  const ownership = {
+    "cursor/foundation": { owner: "cursor", paths: [".cursor/**", "tools/**"] },
+  };
+  const baseOwnershipPath = join(directory, "base-ownership.json");
+  writeFileSync(baseOwnershipPath, JSON.stringify(ownership));
+  writeFileSync(join(directory, "changed.txt"), ".cursor/skills/help/SKILL.md\n");
+  const event = join(directory, "event.json");
+  writeFileSync(event, JSON.stringify({ pull_request: { base: { ref: "main", sha: "deadbeef" } } }));
+  expect(
+    await ownedPaths.run(
+      context(directory, {
+        GATE_BRANCH: "cursor/foundation-skills",
+        GATE_CHANGED_FILES: join(directory, "changed.txt"),
+        GATE_BASE_OWNERSHIP: baseOwnershipPath,
+        GATE_EVENT: event,
+        GITHUB_BASE_REF: "main",
+      }),
+    ),
+  ).toEqual([]);
+});
+
 test("owned-paths does not grant paths when the topic is ambiguous", async () => {
   const directory = fixture();
   writeFileSync(join(directory, "changed.txt"), "src/features/home/index.ts\n");
