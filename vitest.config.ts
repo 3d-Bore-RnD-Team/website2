@@ -15,6 +15,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "features",
+          include: ["src/features/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
           name: "server-db",
           include: dbTests,
           environment: "node",
