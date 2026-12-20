@@ -8,12 +8,17 @@ CI level: **professional**.
 
 1. `docs/PRD.md` for behavior. Do not invent behavior it does not describe. Ask, or mark an assumption.
 2. `docs/PDD.md` for structure and section `7a` invariants. `docs/TSD.md` for data model and hosting when needed.
-3. Run `pnpm gate` before a pull request. Prefer `pnpm gate:fast` while iterating (pre-push runs it).
+3. During the foundation phase, work locally on `main`, make small conventional commits, and push frequently.
+   Run focused checks for changed code; use `pnpm gate:fast` when validating the whole baseline.
 4. Web Design V2: Figma `lXFeH5NkApDTFkN1VTMF9Q`, page `503:884`.
 
 Hard rules (imports, comments, tokens, timers, feature shape, ownership, PR body, deps reasons) are enforced by `pnpm gate`. Do not restate them. Fix from the gate failure message.
 
 ## Current phase
+
+**Foundation phase (local-first).** Direct commits and pushes to `main` are the default so the core product
+can evolve quickly. Pull requests and ownership branches are optional when parallel work or review is useful.
+Do not re-enable mandatory PRs or required status checks until the owner explicitly ends this phase.
 
 Marketing from Web Design V2 first. Admin, order tracking, consent-gated portfolio and `/buat` wait until those screens are confirmed. Materials on the site: PLA, PETG, TPU; show PLA+ and Silk PLA as unconfirmed; do not copy ABS or ASA spool labels.
 
@@ -21,11 +26,10 @@ Marketing from Web Design V2 first. Admin, order tracking, consent-gated portfol
 
 ## Multi-agent
 
-1. Branch `<owner>/<topic>` matching one `ownership.json` entry. Never commit to `main` or a branch you do not own.
-2. One branch, one PR, one owner. Delete the branch after merge. Rebase on `main` and pass `pnpm gate` before opening a PR.
-3. Open a PR only for one whole feature folder, one cross-folder refactor, or one gate change.
-4. Two agents never share a feature folder. A problem outside your paths is reported, not fixed.
-5. Create a branch only when work is assigned.
+1. Use `main` for normal foundation work. Pull before editing and push cohesive, tested commits frequently.
+2. Use `<owner>/<topic>` branches only when agents work in parallel or the owner requests review.
+3. On a shared branch, follow `ownership.json`; two agents never edit the same area concurrently.
+4. If a pull request is used, keep it to one coherent feature, refactor, or gate change and pass `pnpm gate`.
 
 ## Working norms
 
